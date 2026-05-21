@@ -1,0 +1,3570 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Procurement Intelligence — BE Mei 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #07111f;
+    --bg-soft: #0b1629;
+    --surface: rgba(14, 24, 41, 0.88);
+    --surface2: rgba(20, 34, 57, 0.96);
+    --surface3: #13223a;
+    --border: rgba(149, 172, 209, 0.14);
+    --border-strong: rgba(149, 172, 209, 0.26);
+    --accent: #1cc8a0;
+    --accent-strong: #0da37f;
+    --accent2: #f59f43;
+    --warn: #f2c35d;
+    --danger: #ff6678;
+    --blue: #6aa8ff;
+    --text: #edf3ff;
+    --muted: #7d8da8;
+    --muted2: #afbdd1;
+    --shadow-lg: 0 24px 60px rgba(3, 9, 20, 0.42);
+    --shadow-md: 0 14px 36px rgba(3, 9, 20, 0.28);
+    --radius-lg: 18px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+  }
+
+  /* =====================================================
+     LIGHT MODE OVERRIDES
+     Aktif saat <html data-theme="light">
+     Konsisten dengan dark mode: aksen hijau-tosca tetap dipertahankan,
+     hanya background & surface yang dibalik menjadi terang.
+     ===================================================== */
+  html[data-theme="light"] {
+    --bg: #f4f7fb;
+    --bg-soft: #eef2f8;
+    --surface: rgba(255, 255, 255, 0.92);
+    --surface2: rgba(255, 255, 255, 0.98);
+    --surface3: #ffffff;
+    --border: rgba(20, 40, 70, 0.10);
+    --border-strong: rgba(20, 40, 70, 0.20);
+    --accent: #0fa57f;
+    --accent-strong: #0a8767;
+    --accent2: #e07a1a;
+    --warn: #d39200;
+    --danger: #e23d52;
+    --blue: #2a6fd4;
+    --text: #142033;
+    --muted: #5a6a82;
+    --muted2: #3d4e68;
+    --shadow-lg: 0 18px 48px rgba(20, 40, 70, 0.10);
+    --shadow-md: 0 10px 26px rgba(20, 40, 70, 0.08);
+  }
+
+  html[data-theme="light"] body {
+    background:
+      radial-gradient(circle at top left, rgba(15, 165, 127, 0.08), transparent 30%),
+      radial-gradient(circle at top right, rgba(42, 111, 212, 0.08), transparent 28%),
+      linear-gradient(180deg, #f7fafd 0%, var(--bg) 45%, #eaf0f7 100%);
+    color: var(--text);
+  }
+
+  html[data-theme="light"] body::before {
+    background: rgba(15, 165, 127, 0.10);
+  }
+  html[data-theme="light"] body::after {
+    background: rgba(42, 111, 212, 0.10);
+  }
+
+  html[data-theme="light"] ::selection {
+    background: rgba(15, 165, 127, 0.20);
+    color: #142033;
+  }
+
+  /* HEADER & TABS */
+  html[data-theme="light"] .header {
+    background: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(248,250,253,0.92) 100%);
+    box-shadow: 0 6px 22px rgba(20, 40, 70, 0.06);
+  }
+  html[data-theme="light"] .tabs {
+    background: rgba(255, 255, 255, 0.86);
+  }
+  html[data-theme="light"] .logo-mark {
+    background: linear-gradient(145deg, #1cc8a0 0%, #0a8767 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(15, 165, 127, 0.28);
+  }
+  html[data-theme="light"] .snapshot-date {
+    background: rgba(20, 40, 70, 0.03);
+  }
+  html[data-theme="light"] .badge-green {
+    background: rgba(15, 165, 127, 0.12);
+    color: #0a8767;
+    border-color: rgba(15, 165, 127, 0.32);
+  }
+  html[data-theme="light"] .badge-blue {
+    background: rgba(42, 111, 212, 0.10);
+    color: #2456a6;
+    border-color: rgba(42, 111, 212, 0.30);
+  }
+
+  html[data-theme="light"] .tab.active {
+    background: linear-gradient(135deg, rgba(15,165,127,0.96), rgba(10,135,103,0.96));
+    color: #ffffff;
+    border-color: rgba(15,165,127,0.36);
+  }
+
+  /* KPI CARDS */
+  html[data-theme="light"] .kpi-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(248,250,253,0.96) 100%);
+    box-shadow: 0 8px 22px rgba(20, 40, 70, 0.06);
+  }
+  html[data-theme="light"] .kpi-card::after {
+    background: radial-gradient(circle, rgba(20, 40, 70, 0.04), transparent 70%);
+  }
+  html[data-theme="light"] .kpi-value.green  { color: #0a8767; }
+  html[data-theme="light"] .kpi-value.orange { color: #c2620f; }
+  html[data-theme="light"] .kpi-value.yellow { color: #a87600; }
+  html[data-theme="light"] .kpi-value.red    { color: #c92e44; }
+  html[data-theme="light"] .kpi-value.blue   { color: #2456a6; }
+
+  /* GENERIC CARD / SECTION SURFACES */
+  html[data-theme="light"] .card,
+  html[data-theme="light"] .chart-card,
+  html[data-theme="light"] .panel,
+  html[data-theme="light"] .section-card,
+  html[data-theme="light"] .table-card,
+  html[data-theme="light"] .alert-card,
+  html[data-theme="light"] .insight-card,
+  html[data-theme="light"] .insight-panel,
+  html[data-theme="light"] .upload-card,
+  html[data-theme="light"] .filter-card,
+  html[data-theme="light"] .summary-card,
+  html[data-theme="light"] .info-card,
+  html[data-theme="light"] .data-card,
+  html[data-theme="light"] .rec-card,
+  html[data-theme="light"] .division-card,
+  html[data-theme="light"] .competitor-card,
+  html[data-theme="light"] .comp-card,
+  html[data-theme="light"] .sku-card,
+  html[data-theme="light"] .pareto-card,
+  html[data-theme="light"] .month-card,
+  html[data-theme="light"] .stat-card,
+  html[data-theme="light"] .glass-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(249,251,253,0.98) 100%) !important;
+    box-shadow: 0 8px 22px rgba(20, 40, 70, 0.06);
+  }
+
+  /* PILLS / STATUS BADGES */
+  html[data-theme="light"] .pill-oos    { background: rgba(226,61,82,0.10);   color: #b1283a; border-color: rgba(226,61,82,0.28); }
+  html[data-theme="light"] .pill-low    { background: rgba(224,122,26,0.10);  color: #a35914; border-color: rgba(224,122,26,0.28); }
+  html[data-theme="light"] .pill-normal { background: rgba(15,165,127,0.10);  color: #0a8767; border-color: rgba(15,165,127,0.30); }
+  html[data-theme="light"] .pill-over   { background: rgba(42,111,212,0.10);  color: #2456a6; border-color: rgba(42,111,212,0.28); }
+
+  /* PARETO TAGS */
+  html[data-theme="light"] .tag-aa { background: rgba(211,146,0,0.14);  color: #8a6000; }
+  html[data-theme="light"] .tag-a  { background: rgba(15,165,127,0.12); color: #0a8767; }
+  html[data-theme="light"] .tag-b  { background: rgba(42,111,212,0.10); color: #2456a6; }
+  html[data-theme="light"] .tag-c  { background: rgba(224,122,26,0.12); color: #a35914; }
+  html[data-theme="light"] .tag-d  { background: rgba(90,106,130,0.14); color: #3d4e68; }
+  html[data-theme="light"] .tag-f  { background: rgba(60,72,90,0.12);   color: #3d4e68; }
+
+  /* REPLENISHMENT / PRIORITY ROWS */
+  html[data-theme="light"] .rp-critical { background: rgba(226,61,82,0.10);  color: #b1283a; border-color: rgba(226,61,82,0.28); }
+  html[data-theme="light"] .rp-urgent   { background: rgba(224,122,26,0.10); color: #a35914; border-color: rgba(224,122,26,0.28); }
+  html[data-theme="light"] .rp-normal   { background: rgba(211,146,0,0.12);  color: #8a6000; border-color: rgba(211,146,0,0.28); }
+  html[data-theme="light"] .rp-monitor  { background: rgba(42,111,212,0.10); color: #2456a6; border-color: rgba(42,111,212,0.28); }
+
+  /* MONTH BUTTONS */
+  html[data-theme="light"] .month-btn {
+    background: rgba(255,255,255,0.7);
+    color: var(--muted2);
+  }
+  html[data-theme="light"] .month-btn.active {
+    background: rgba(42,111,212,0.10);
+    border-color: rgba(42,111,212,0.34);
+    color: #2456a6;
+  }
+
+  /* BUTTONS */
+  html[data-theme="light"] .btn-primary {
+    background: linear-gradient(135deg, #1cc8a0 0%, #0a8767 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(15, 165, 127, 0.22);
+  }
+  html[data-theme="light"] .btn-secondary {
+    background: rgba(20, 40, 70, 0.02);
+    color: var(--text);
+  }
+  html[data-theme="light"] .btn-secondary:hover {
+    background: rgba(20, 40, 70, 0.05);
+  }
+
+  /* TABLES */
+  html[data-theme="light"] table,
+  html[data-theme="light"] .data-table,
+  html[data-theme="light"] .alert-table {
+    color: var(--text);
+  }
+  html[data-theme="light"] thead th,
+  html[data-theme="light"] .data-table th,
+  html[data-theme="light"] .alert-table th {
+    background: rgba(20, 40, 70, 0.04) !important;
+    color: var(--muted2) !important;
+    border-bottom: 1px solid var(--border-strong) !important;
+  }
+  html[data-theme="light"] tbody tr {
+    border-bottom: 1px solid rgba(20, 40, 70, 0.05);
+  }
+  html[data-theme="light"] tbody tr:hover {
+    background: rgba(15, 165, 127, 0.04) !important;
+  }
+  html[data-theme="light"] td {
+    color: var(--text);
+  }
+
+  /* INPUT / SEARCH */
+  html[data-theme="light"] input,
+  html[data-theme="light"] select,
+  html[data-theme="light"] textarea {
+    background: rgba(255,255,255,0.95) !important;
+    color: var(--text) !important;
+    border-color: var(--border-strong) !important;
+  }
+  html[data-theme="light"] input::placeholder { color: var(--muted); }
+
+  /* TOAST */
+  html[data-theme="light"] .toast {
+    background: rgba(255,255,255,0.98);
+    border-color: rgba(15,165,127,0.32);
+    color: #0a8767;
+    box-shadow: 0 12px 32px rgba(20, 40, 70, 0.14);
+  }
+
+  /* UPLOAD CARD / DROP ZONES */
+  html[data-theme="light"] .upload-zone,
+  html[data-theme="light"] .drop-zone,
+  html[data-theme="light"] .file-drop {
+    background: rgba(255,255,255,0.6) !important;
+    border-color: var(--border-strong) !important;
+  }
+  html[data-theme="light"] .upload-history-item {
+    background: rgba(20, 40, 70, 0.02);
+  }
+
+  /* INSIGHT / HIGHLIGHT BANNERS (warna-warni) */
+  html[data-theme="light"] .insight-success,
+  html[data-theme="light"] .banner-success {
+    background: linear-gradient(180deg, rgba(15,165,127,0.10) 0%, rgba(15,165,127,0.04) 100%) !important;
+    border-color: rgba(15,165,127,0.30) !important;
+  }
+  html[data-theme="light"] .insight-warn,
+  html[data-theme="light"] .banner-warn {
+    background: linear-gradient(180deg, rgba(211,146,0,0.10) 0%, rgba(211,146,0,0.04) 100%) !important;
+    border-color: rgba(211,146,0,0.30) !important;
+  }
+  html[data-theme="light"] .insight-danger,
+  html[data-theme="light"] .banner-danger {
+    background: linear-gradient(180deg, rgba(226,61,82,0.10) 0%, rgba(226,61,82,0.04) 100%) !important;
+    border-color: rgba(226,61,82,0.30) !important;
+  }
+
+  /* SCROLLBAR */
+  html[data-theme="light"] ::-webkit-scrollbar-thumb,
+  html[data-theme="light"] .tabs::-webkit-scrollbar-thumb {
+    background: rgba(20, 40, 70, 0.18);
+  }
+
+  /* THEME TOGGLE BUTTON */
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--muted2);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+  .theme-toggle:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  html[data-theme="light"] .theme-toggle {
+    background: rgba(20, 40, 70, 0.04);
+  }
+  .theme-toggle .ico { font-size: 13px; line-height: 1; }
+
+
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background:
+      radial-gradient(circle at top left, rgba(28, 200, 160, 0.10), transparent 28%),
+      radial-gradient(circle at top right, rgba(106, 168, 255, 0.12), transparent 26%),
+      linear-gradient(180deg, #091321 0%, var(--bg) 42%, #060d19 100%);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    line-height: 1.55;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    inset: auto;
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(18px);
+    opacity: 0.45;
+  }
+
+  body::before {
+    width: 340px;
+    height: 340px;
+    top: -90px;
+    left: -80px;
+    background: rgba(28, 200, 160, 0.10);
+    border-radius: 50%;
+  }
+
+  body::after {
+    width: 420px;
+    height: 420px;
+    top: 18%;
+    right: -180px;
+    background: rgba(106, 168, 255, 0.10);
+    border-radius: 50%;
+  }
+
+  ::selection {
+    background: rgba(28, 200, 160, 0.20);
+    color: #ffffff;
+  }
+
+  /* HEADER */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 32px 16px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(7,17,31,0.96) 0%, rgba(9,19,33,0.90) 100%);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 10px 30px rgba(4, 10, 22, 0.22);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .logo-mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #2be0b5 0%, #159c7c 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    color: #03120f;
+    box-shadow: 0 10px 24px rgba(28, 200, 160, 0.28);
+  }
+
+  .logo-text {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.08em;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--muted2);
+    margin-top: 3px;
+    letter-spacing: 0.20em;
+    text-transform: uppercase;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .badge {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    font-family: 'IBM Plex Mono', monospace;
+    backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+  }
+
+  .badge-green { background: rgba(28,200,160,0.12); color: #62efc8; border: 1px solid rgba(28,200,160,0.22); }
+  .badge-blue { background: rgba(106,168,255,0.12); color: #8bc0ff; border: 1px solid rgba(106,168,255,0.22); }
+
+  .snapshot-date {
+    color: var(--muted2);
+    font-size: 11px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: rgba(255,255,255,0.02);
+  }
+
+  /* TABS */
+  .tabs {
+    position: sticky;
+    top: 77px;
+    z-index: 35;
+    display: flex;
+    gap: 10px;
+    padding: 14px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(9, 18, 33, 0.84);
+    backdrop-filter: blur(16px);
+    overflow-x: auto;
+  }
+
+  .tabs::-webkit-scrollbar { height: 4px; }
+  .tabs::-webkit-scrollbar-thumb { background: rgba(149,172,209,0.18); border-radius: 999px; }
+
+  .tab {
+    padding: 11px 16px;
+    cursor: pointer;
+    font-size: 11px;
+    letter-spacing: 0.10em;
+    color: var(--muted2);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    transition: all 0.22s ease;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: rgba(255,255,255,0.02);
+  }
+
+  .tab:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: rgba(255,255,255,0.04);
+    transform: translateY(-1px);
+  }
+
+  .tab.active {
+    color: #06130f;
+    border-color: rgba(28,200,160,0.36);
+    background: linear-gradient(135deg, rgba(42,227,186,0.96), rgba(20,173,138,0.96));
+    box-shadow: 0 8px 20px rgba(28, 200, 160, 0.20);
+  }
+
+  /* MAIN */
+  .main {
+    position: relative;
+    z-index: 1;
+    padding: 26px 32px 40px;
+    max-width: 1500px;
+    margin: 0 auto;
+  }
+
+  /* SECTION */
+  .section { display: none; }
+  .section.active {
+    display: block;
+    animation: fadeUp 0.35s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* KPI GRID */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .kpi-card {
+    background: linear-gradient(180deg, rgba(18,31,52,0.92) 0%, rgba(13,24,41,0.94) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    box-shadow: var(--shadow-md);
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+
+  .kpi-card::after {
+    content: '';
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    right: -55px;
+    top: -75px;
+    background: radial-gradient(circle, rgba(255,255,255,0.09), transparent 70%);
+    pointer-events: none;
+  }
+
+  .kpi-card.green::before { background: linear-gradient(90deg, var(--accent), #56e3bf); }
+  .kpi-card.orange::before { background: linear-gradient(90deg, var(--accent2), #f6b35d); }
+  .kpi-card.yellow::before { background: linear-gradient(90deg, var(--warn), #f7d892); }
+  .kpi-card.red::before { background: linear-gradient(90deg, var(--danger), #ff94a1); }
+  .kpi-card.blue::before { background: linear-gradient(90deg, var(--blue), #96c1ff); }
+
+  .kpi-label {
+    font-size: 10px;
+    color: var(--muted2);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  .kpi-value {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .kpi-value.green { color: #52ebc5; }
+  .kpi-value.orange { color: #ffbf74; }
+  .kpi-value.yellow { color: #ffd887; }
+  .kpi-value.red { color: #ff8c9a; }
+  .kpi-value.blue { color: #9bc6ff; }
+  .kpi-value.white { color: var(--text); }
+
+  .kpi-unit {
+    font-size: 13px;
+    color: var(--muted2);
+    margin-top: 6px;
+  }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 10px;
+    border-top: 1px solid rgba(149,172,209,0.10);
+    padding-top: 8px;
+  }
+
+  /* CHARTS GRID */
+  .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; margin-bottom: 24px; }
+  .charts-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+
+  .chart-card {
+    background: linear-gradient(180deg, rgba(17,30,50,0.92) 0%, rgba(13,24,40,0.96) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .chart-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.10em;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .chart-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+
+  .chart-wrap { position: relative; }
+
+  /* TABLE */
+  .table-card {
+    background: linear-gradient(180deg, rgba(17,30,50,0.92) 0%, rgba(13,24,40,0.96) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .table-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+  }
+
+  .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+
+  .filter-btn {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+    color: var(--muted2);
+    cursor: pointer;
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    transition: all 0.18s ease;
+    letter-spacing: 0.06em;
+  }
+
+  .filter-btn:hover,
+  .filter-btn.active {
+    border-color: rgba(28,200,160,0.34);
+    color: #62efc8;
+    background: rgba(28,200,160,0.10);
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid rgba(149,172,209,0.14);
+    white-space: nowrap;
+    font-weight: 700;
+  }
+
+  td {
+    padding: 11px 12px;
+    border-bottom: 1px solid rgba(149,172,209,0.08);
+    font-size: 12px;
+    vertical-align: middle;
+    color: #dfe7f4;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  tr:hover td { background: rgba(255,255,255,0.025); }
+
+  .status-pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+  }
+
+  .pill-oos { background: rgba(255,102,120,0.16); color: #ff99a5; border: 1px solid rgba(255,102,120,0.30); }
+  .pill-low { background: rgba(245,159,67,0.16); color: #ffc27f; border: 1px solid rgba(245,159,67,0.28); }
+  .pill-normal { background: rgba(28,200,160,0.14); color: #68edc9; border: 1px solid rgba(28,200,160,0.24); }
+  .pill-over { background: rgba(106,168,255,0.14); color: #9bc6ff; border: 1px solid rgba(106,168,255,0.24); }
+
+  .pareto-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .tag-aa { background: rgba(242,195,93,0.18); color: #ffdd93; }
+  .tag-a  { background: rgba(28,200,160,0.15); color: #68edc9; }
+  .tag-b  { background: rgba(106,168,255,0.15); color: #9bc6ff; }
+  .tag-c  { background: rgba(245,159,67,0.13); color: #ffc27f; }
+  .tag-d  { background: rgba(125,141,168,0.22); color: #c6d2e4; }
+  .tag-f  { background: rgba(72,84,109,0.38); color: #aab6ca; }
+
+  .mo-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .mo-bar { height: 6px; border-radius: 999px; min-width: 2px; }
+
+  /* DIVISION TABLE */
+  .div-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 16px; }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(149,172,209,0.12);
+    font-size: 12px;
+  }
+
+  .stat-row:last-child { border-bottom: none; }
+
+  /* PROGRESS BARS */
+  .progress-wrap { margin: 10px 0; }
+  .progress-label { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; color: var(--muted2); margin-bottom: 5px; }
+  .progress-bar { height: 8px; background: rgba(149,172,209,0.12); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; transition: width 0.6s ease; }
+
+  /* UPLOAD SECTION */
+  .upload-zone {
+    border: 1.5px dashed rgba(149,172,209,0.28);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    background: linear-gradient(180deg, rgba(17,30,50,0.92) 0%, rgba(13,24,40,0.96) 100%);
+    box-shadow: var(--shadow-md);
+  }
+
+  .upload-zone:hover,
+  .upload-zone.drag {
+    border-color: rgba(28,200,160,0.45);
+    background: linear-gradient(180deg, rgba(18,35,57,0.96) 0%, rgba(13,25,41,0.98) 100%);
+  }
+
+  .upload-icon { font-size: 36px; margin-bottom: 12px; }
+
+  .upload-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+
+  .upload-hint { color: var(--muted); font-size: 12px; }
+  input[type=file] { display: none; }
+
+  /* INSIGHT BOX */
+  .insight-box {
+    background: linear-gradient(180deg, rgba(14,40,49,0.82) 0%, rgba(11,28,35,0.90) 100%);
+    border: 1px solid rgba(28,200,160,0.18);
+    border-left: 4px solid rgba(28,200,160,0.55);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .insight-box.warn {
+    background: linear-gradient(180deg, rgba(50,38,19,0.82) 0%, rgba(34,24,10,0.90) 100%);
+    border-color: rgba(242,195,93,0.18);
+    border-left-color: rgba(242,195,93,0.55);
+  }
+
+  .insight-box.danger {
+    background: linear-gradient(180deg, rgba(52,20,29,0.82) 0%, rgba(36,12,18,0.90) 100%);
+    border-color: rgba(255,102,120,0.18);
+    border-left-color: rgba(255,102,120,0.55);
+  }
+
+  .insight-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .insight-title.green { color: #68edc9; }
+  .insight-title.yellow { color: #ffd887; }
+  .insight-title.red { color: #ff99a5; }
+  .insight-text { color: var(--muted2); font-size: 12px; line-height: 1.72; }
+
+  /* SCROLLABLE TABLE */
+  .table-scroll { max-height: 420px; overflow-y: auto; overflow-x: auto; }
+  .table-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+  .table-scroll::-webkit-scrollbar-track { background: transparent; }
+  .table-scroll::-webkit-scrollbar-thumb { background: rgba(149,172,209,0.18); border-radius: 999px; }
+
+  /* MO COLOR */
+  .mo-text { font-weight: 600; }
+  .mo-oos { color: #ff99a5; }
+  .mo-low { color: #ffc27f; }
+  .mo-normal { color: #68edc9; }
+  .mo-over { color: #9bc6ff; }
+
+  /* REORDER SUGGESTION */
+  .reorder-priority {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .rp-critical { background: rgba(255,102,120,0.18); color: #ff9da8; border: 1px solid rgba(255,102,120,0.30); }
+  .rp-urgent   { background: rgba(245,159,67,0.18); color: #ffc27f; border: 1px solid rgba(245,159,67,0.30); }
+  .rp-normal   { background: rgba(242,195,93,0.18); color: #ffd887; border: 1px solid rgba(242,195,93,0.30); }
+  .rp-monitor  { background: rgba(106,168,255,0.14); color: #9bc6ff; border: 1px solid rgba(106,168,255,0.26); }
+
+  .reorder-kpi { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+  .reorder-kpi .kpi-card { padding: 16px 16px; }
+  .reorder-kpi .kpi-value { font-size: 22px; }
+
+  /* COMPARISON */
+  .comp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+  .delta-positive { color: #68edc9; }
+  .delta-negative { color: #ff99a5; }
+  .delta-neutral  { color: var(--muted2); }
+  .delta-badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+  .month-selector { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+
+  .month-btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+    color: var(--muted2);
+    cursor: pointer;
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    transition: all 0.18s ease;
+  }
+
+  .month-btn:hover { border-color: rgba(106,168,255,0.34); color: #9bc6ff; }
+  .month-btn.active { background: rgba(106,168,255,0.14); border-color: rgba(106,168,255,0.34); color: #9bc6ff; }
+
+  .comp-kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 20px; }
+
+  .comp-kpi-item {
+    background: linear-gradient(180deg, rgba(17,30,50,0.92) 0%, rgba(13,24,40,0.96) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 15px 16px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .comp-label { font-size: 10px; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 7px; }
+
+  .comp-value {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .comp-vs { font-size: 11px; color: var(--muted2); margin-top: 5px; display: flex; align-items: center; gap: 5px; }
+  .comp-arrow { font-size: 13px; font-weight: 700; }
+
+  /* UPLOAD */
+  .upload-section { max-width: 820px; }
+
+  .upload-zone-large {
+    border: 1.5px dashed rgba(149,172,209,0.30);
+    border-radius: 22px;
+    padding: 62px 42px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    background: linear-gradient(180deg, rgba(18,31,52,0.92) 0%, rgba(13,24,41,0.96) 100%);
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+  }
+
+  .upload-zone-large::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top center, rgba(28,200,160,0.10), transparent 45%);
+    pointer-events: none;
+  }
+
+  .upload-zone-large:hover,
+  .upload-zone-large.drag {
+    border-color: rgba(28,200,160,0.45);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .upload-zone-large .upload-icon { font-size: 48px; margin-bottom: 14px; }
+  .upload-zone-large .upload-title { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 18px; margin-bottom: 8px; }
+  .upload-zone-large .upload-hint { color: var(--muted); font-size: 12px; line-height: 1.7; }
+
+  .upload-parse-log {
+    background: linear-gradient(180deg, rgba(18,31,52,0.90) 0%, rgba(13,24,41,0.96) 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--muted2);
+    min-height: 80px;
+    font-family: 'IBM Plex Mono', monospace;
+    line-height: 1.8;
+    display: none;
+    box-shadow: var(--shadow-md);
+  }
+
+  .upload-parse-log.visible { display: block; }
+  .log-line { display: flex; gap: 8px; align-items: flex-start; }
+  .log-ok { color: #68edc9; }
+  .log-warn { color: #ffd887; }
+  .log-err { color: #ff99a5; }
+
+  .upload-history { margin-top: 20px; }
+
+  .upload-history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background: linear-gradient(180deg, rgba(17,30,50,0.92) 0%, rgba(13,24,40,0.96) 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .upload-history-name { color: var(--text); font-weight: 600; }
+  .upload-history-meta { color: var(--muted); font-size: 11px; }
+  .upload-history-badge { padding: 3px 8px; border-radius: 999px; font-size: 10px; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #2be0b5 0%, #16b88f 100%);
+    color: #04120d;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 12px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    letter-spacing: 0.05em;
+    box-shadow: 0 10px 24px rgba(28, 200, 160, 0.22);
+  }
+
+  .btn-primary:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.02);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 9px 18px;
+    border-radius: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-secondary:hover { border-color: var(--border-strong); background: rgba(255,255,255,0.04); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: rgba(13,24,41,0.94);
+    border: 1px solid rgba(28,200,160,0.28);
+    border-radius: 14px;
+    padding: 12px 20px;
+    font-size: 12px;
+    color: #68edc9;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 9999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(.4,0,.2,1);
+    pointer-events: none;
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(16px);
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.warn { border-color: rgba(242,195,93,0.28); color: #ffd887; }
+  .toast.err { border-color: rgba(255,102,120,0.28); color: #ff99a5; }
+
+  .inv-tab-btn {
+    padding: 7px 16px;
+    font-size: 11px;
+    cursor: pointer;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    color: var(--muted2);
+    border-radius: 999px;
+    font-family: 'IBM Plex Mono', monospace;
+    transition: all 0.2s ease;
+  }
+
+  .inv-tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
+  .inv-tab-btn.active { color: #68edc9; border-color: rgba(28,200,160,0.32); background: rgba(28,200,160,0.10); }
+
+  .sku-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    background: rgba(149,172,209,0.10);
+    padding: 3px 7px;
+    border-radius: 999px;
+    color: #d5deee;
+    white-space: nowrap;
+  }
+
+  .div-tag {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(106,168,255,0.12);
+    color: #9bc6ff;
+  }
+
+  @media (max-width: 1280px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .reorder-kpi { grid-template-columns: repeat(3, 1fr); }
+    .comp-kpi-row { grid-template-columns: repeat(2,1fr); }
+  }
+
+  @media (max-width: 1100px) {
+    .header { position: static; }
+    .tabs { position: static; }
+    .charts-grid { grid-template-columns: 1fr; }
+    .charts-grid-3 { grid-template-columns: 1fr; }
+    .div-grid { grid-template-columns: 1fr; }
+    .reorder-kpi { grid-template-columns: repeat(2,1fr); }
+    .comp-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 780px) {
+    .header,
+    .tabs,
+    .main { padding-left: 18px; padding-right: 18px; }
+    .header { align-items: flex-start; }
+    .header-right { justify-content: flex-start; }
+    .kpi-grid,
+    .reorder-kpi,
+    .comp-kpi-row { grid-template-columns: 1fr; }
+    .upload-zone-large { padding: 44px 24px; }
+    .table-card,
+    .chart-card,
+    .kpi-card { padding: 18px; }
+  }
+</style>
+
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem('pi_theme');
+    if (saved === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  } catch(e) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
+})();
+</script>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-mark">Rx</div>
+    <div>
+      <div class="logo-text">PROCUREMENT INTELLIGENCE</div>
+      <div class="logo-sub">INVENTORY CONTROL DASHBOARD</div>
+    </div>
+  </div>
+  <div class="header-right"><button class="theme-toggle" id="themeToggle" type="button" title="Toggle theme" aria-label="Toggle light/dark theme"><span class="ico" id="themeIco">☀️</span><span id="themeLbl">LIGHT</span></button>
+    <span class="snapshot-date">📅 Snapshot: <strong>18 Mei 2026</strong></span>
+    <span class="badge badge-green">● LIVE BE MEI 2026</span>
+    <span class="badge badge-blue">208 STORES + 1 WH</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('overview', this)">Overview</div>
+  <div class="tab" onclick="switchTab('inventory', this)">Inventory Status</div>
+  <div class="tab" onclick="switchTab('alerts', this)">⚠ Alerts</div>
+  <div class="tab" onclick="switchTab('overstock', this)">Overstock</div>
+  <div class="tab" onclick="switchTab('division', this)">By Division</div>
+  <div class="tab" onclick="switchTab('reorder', this)">📋 Reorder Suggestion</div>
+  <div class="tab" onclick="switchTab('comparison', this)">📈 Sales Trend</div>
+  <div class="tab" onclick="switchTab('upload', this)">⬆ Upload Data</div>
+</div>
+
+<!-- ===================== OVERVIEW ===================== -->
+<div class="main">
+<div id="tab-overview" class="section active">
+
+  <!-- KPI ROW 1 -->
+  <div class="kpi-grid">
+    <div class="kpi-card green">
+      <div class="kpi-label">BE Net Sales — Mei 2026</div>
+      <div class="kpi-value green">40.81</div>
+      <div class="kpi-unit">Miliar Rp</div>
+      <div class="kpi-sub">Est. GP: Rp 10.09 Miliar</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Total SOH Store</div>
+      <div class="kpi-value blue">89.64</div>
+      <div class="kpi-unit">Miliar Rp</div>
+      <div class="kpi-sub">Qty: Agregat 208 Stores</div>
+    </div>
+    <div class="kpi-card yellow">
+      <div class="kpi-label">Total SOH Warehouse (APD)</div>
+      <div class="kpi-value yellow">9.59</div>
+      <div class="kpi-unit">Miliar Rp</div>
+      <div class="kpi-sub">Total Inventory: Rp 99.23 Miliar</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Avg GP% — Apr 2026</div>
+      <div class="kpi-value orange">9.7%</div>
+      <div class="kpi-unit">Gross Profit Margin</div>
+      <div class="kpi-sub">Target industry farmasi retail: 15-25%</div>
+    </div>
+  </div>
+
+  <!-- KPI ROW 2 — STATUS -->
+  <div class="kpi-grid">
+    <div class="kpi-card red">
+      <div class="kpi-label">🔴 OOS (Total SKU)</div>
+      <div class="kpi-value red">4,727</div>
+      <div class="kpi-unit">SKU Out of Stock</div>
+      <div class="kpi-sub">Active OOS: <strong style="color:var(--danger)">617</strong> SKU</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">🟠 Low Stock (&lt; 7 hari)</div>
+      <div class="kpi-value orange">52</div>
+      <div class="kpi-unit">SKU perlu reorder segera</div>
+      <div class="kpi-sub">Active Low: <strong style="color:var(--accent2)">28</strong> SKU</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">🟢 Normal (7–30 hari)</div>
+      <div class="kpi-value green">116</div>
+      <div class="kpi-unit">SKU stock aman</div>
+      <div class="kpi-sub">Active Normal: <strong style="color:var(--accent)">78</strong> SKU</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">🔵 Overstock (&gt; 30 hari)</div>
+      <div class="kpi-value blue">2,980</div>
+      <div class="kpi-unit">SKU kelebihan stok</div>
+      <div class="kpi-sub">Active Over: <strong style="color:var(--blue)">2,215</strong> SKU</div>
+    </div>
+  </div>
+
+  <!-- INSIGHT BOXES -->
+  <div class="insight-box danger">
+    <div class="insight-title red">⚡ Critical Finding — OOS Active Items</div>
+    <div class="insight-text">
+      <strong style="color:var(--danger)">617 SKU aktif</strong> dalam kondisi OOS per 18 Mei 2026. Dari total 7.875 SKU, hanya <strong>116 SKU</strong> yang berada di zona Normal. Perlu investigasi apakah OOS disebabkan oleh supply issue, discontinue, atau missed PO.
+    </div>
+  </div>
+  <div class="insight-box warn">
+    <div class="insight-title yellow">💡 Overstock Alert — AA/A Items</div>
+    <div class="insight-text">
+      <strong style="color:var(--warn)">377 item Pareto AA & A</strong> berada dalam kondisi Overstock (MO &gt; 1 bulan). Blackmores Ultimate Omega 60S (AA) memiliki MO tertinggi 1.8 bulan dengan nilai BE <strong>Rp 1.1 Miliar/bulan</strong>. Health Supplement punya avg MO tertinggi: <strong>13.1 bulan</strong>!
+    </div>
+  </div>
+
+  <!-- TREND CHART + DONUT -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Monthly Sales Trend</div>
+      <div class="chart-sub">Net Sales vs Gross Profit (Miliar Rp) — Jun 2025 s/d Est. Mei 2026</div>
+      <div class="chart-wrap"><canvas id="trendChart" height="200"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Inventory Status Distribution</div>
+      <div class="chart-sub">Total 7.875 SKU per 18 Mei 2026</div>
+      <div class="chart-wrap" style="position:relative;height:220px;display:flex;align-items:center;justify-content:center;">
+        <canvas id="donutChart"></canvas>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--danger);display:inline-block"></span>OOS: 4,727</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--blue);display:inline-block"></span>Overstock: 2,980</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--accent);display:inline-block"></span>Normal: 116</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--accent2);display:inline-block"></span>Low Stock: 52</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARETO STACKED BAR -->
+  <div class="chart-card" style="margin-bottom:16px;">
+    <div class="chart-title">Inventory Status by Pareto</div>
+    <div class="chart-sub">Distribusi OOS / Low / Normal / Overstock per kelas Pareto (Sales)</div>
+    <canvas id="paretoChart" height="120"></canvas>
+  </div>
+
+</div>
+
+<!-- ===================== INVENTORY STATUS ===================== -->
+
+<!-- INVENTORY TAB - REBUILT WITH REAL DATA MEI 2026 -->
+<div id="tab-inventory" class="section">
+
+  <div class="insight-box">
+    <div class="insight-title green">📦 Inventory Status — Snapshot 18 Mei 2026</div>
+    <div class="insight-text">
+      Data SOH (Stock on Hand) dari APD + Store per 18 Mei 2026. MO = Total SOH ÷ Avg Qty Sold Apr-26.
+      <strong>OOS</strong>: MO &lt; 1 bulan. <strong>Normal</strong>: 1–3 bulan. <strong>Overstock</strong>: &gt; 3 bulan.
+    </div>
+  </div>
+
+  <!-- Inventory KPIs -->
+  <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px;">
+    <div class="kpi-card red">
+      <div class="kpi-label">OOS / Near-OOS</div>
+      <div class="kpi-value" style="color:var(--danger);">91</div>
+      <div class="kpi-delta negative">SKU · SOH Rp 1.3B</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Normal (1–3 bulan)</div>
+      <div class="kpi-value" style="color:var(--accent);">695</div>
+      <div class="kpi-delta positive">SKU · SOH Rp 34.8B</div>
+    </div>
+    <div class="kpi-card yellow">
+      <div class="kpi-label">Overstock (&gt;3 bulan)</div>
+      <div class="kpi-value" style="color:var(--warn);">1109</div>
+      <div class="kpi-delta" style="color:var(--warn);">SKU · SOH Rp 58.1B</div>
+    </div>
+  </div>
+
+  <!-- Inventory donut -->
+  <div class="comp-grid" style="margin-bottom:20px;">
+    <div class="chart-card">
+      <div class="chart-title">Distribusi Status Inventory</div>
+      <div class="chart-sub">Berdasarkan jumlah SKU aktif</div>
+      <canvas id="invDonutChart" height="200"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">SOH Value (Rp) per Kategori</div>
+      <div class="chart-sub">Nilai persediaan dalam Miliar Rp</div>
+      <canvas id="invBarChart" height="200"></canvas>
+    </div>
+  </div>
+
+  <!-- Tabs within inventory -->
+  <div style="display:flex;gap:8px;margin-bottom:16px;">
+    <button class="btn-secondary inv-tab-btn active" onclick="switchInvTab('oos')" id="invTabOos">🔴 OOS (91)</button>
+    <button class="btn-secondary inv-tab-btn" onclick="switchInvTab('normal')" id="invTabNormal">🟢 Normal (695)</button>
+    <button class="btn-secondary inv-tab-btn" onclick="switchInvTab('overstock')" id="invTabOver">🟡 Overstock (1109)</button>
+  </div>
+
+  <div id="invTableOos" class="inv-tab-content">
+    <div class="table-card">
+      <div class="table-header"><div class="table-title">🔴 SKU OOS / Near-OOS — Top 20 by Sales Apr-26</div></div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>SKU</th><th>Nama</th><th>Div</th><th>Status</th><th style="text-align:right;">SOH Qty</th><th style="text-align:right;">SOH Rp</th><th style="text-align:right;">MO</th><th style="text-align:right;">Apr-26 Sales</th></tr></thead>
+          <tbody><tr>
+          <td><span class="sku-badge">3700001</span></td>
+          <td>(AJH) FUFANG EJIAO J 20ML 12S</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">946</td>
+          <td style="text-align:right;">195.1M</td>
+          <td style="text-align:right;">0.9x</td>
+          <td style="text-align:right;">228.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100000074</span></td>
+          <td>ON SITE FAMILY DR BLOOD URIC ACID TEST STRIP </td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">647</td>
+          <td style="text-align:right;">61.6M</td>
+          <td style="text-align:right;">0.8x</td>
+          <td style="text-align:right;">187.3M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0305348</span></td>
+          <td>BLACKMORES BIO D3 1000IU 60S</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">1,516</td>
+          <td style="text-align:right;">122.9M</td>
+          <td style="text-align:right;">0.8x</td>
+          <td style="text-align:right;">175.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0201460</span></td>
+          <td>(AJH) PARATUSIN TABLET 20X10S</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">37</td>
+          <td style="text-align:right;">8.9M</td>
+          <td style="text-align:right;">0.1x</td>
+          <td style="text-align:right;">157.8M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0103866</span></td>
+          <td>(AJH) NORVASK 5MG 3X10S</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">537</td>
+          <td style="text-align:right;">100.3M</td>
+          <td style="text-align:right;">0.9x</td>
+          <td style="text-align:right;">118.6M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100007210</span></td>
+          <td>WEGOVY 2.4 MG</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">13</td>
+          <td style="text-align:right;">53.7M</td>
+          <td style="text-align:right;">0.7x</td>
+          <td style="text-align:right;">85.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0102319</span></td>
+          <td>(AJH) VIAGRA 100MG 1X4S</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">99</td>
+          <td style="text-align:right;">54.8M</td>
+          <td style="text-align:right;">0.7x</td>
+          <td style="text-align:right;">81.1M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100007186</span></td>
+          <td>WEGOVY 1.0 MG</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">20</td>
+          <td style="text-align:right;">46.5M</td>
+          <td style="text-align:right;">0.7x</td>
+          <td style="text-align:right;">76.6M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0203106</span></td>
+          <td>ALOCLAIR PLUS GEL 8ML</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">478</td>
+          <td style="text-align:right;">39.3M</td>
+          <td style="text-align:right;">0.6x</td>
+          <td style="text-align:right;">75.1M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100006246</span></td>
+          <td>(FCS) MINOSEP EXTRA 200 ML</td>
+          <td><span class="div-tag">FOCUS</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">1,002</td>
+          <td style="text-align:right;">35.5M</td>
+          <td style="text-align:right;">0.9x</td>
+          <td style="text-align:right;">68.6M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0105072</span></td>
+          <td>(AJH) VIAGRA 50MG 1X4S</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">106</td>
+          <td style="text-align:right;">46.3M</td>
+          <td style="text-align:right;">1.0x</td>
+          <td style="text-align:right;">52.8M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0510081</span></td>
+          <td>OILUM SKIN BRIGHTENING SCRUB 85GR</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">1,468</td>
+          <td style="text-align:right;">24.4M</td>
+          <td style="text-align:right;">0.5x</td>
+          <td style="text-align:right;">48.4M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100007889</span></td>
+          <td>BETADINE CLEAR ANTISEPTIC GEL 10GR</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">1,884</td>
+          <td style="text-align:right;">38.1M</td>
+          <td style="text-align:right;">0.8x</td>
+          <td style="text-align:right;">43.6M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100001353</span></td>
+          <td>NEOCATE LCP 400GR</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">98</td>
+          <td style="text-align:right;">37.7M</td>
+          <td style="text-align:right;">0.9x</td>
+          <td style="text-align:right;">43.1M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0110561</span></td>
+          <td>FEBURIC 80MG 3X10S</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">9</td>
+          <td style="text-align:right;">5.6M</td>
+          <td style="text-align:right;">0.2x</td>
+          <td style="text-align:right;">41.9M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">3600029</span></td>
+          <td>(AJH) MINYAK KAYU PUTIH CAP LANG 60ML</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">1,779</td>
+          <td style="text-align:right;">30.5M</td>
+          <td style="text-align:right;">0.8x</td>
+          <td style="text-align:right;">40.4M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0202935</span></td>
+          <td>(AJH) SANMOL PARACETAMOL SYRUP 60ML</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">1,986</td>
+          <td style="text-align:right;">33.0M</td>
+          <td style="text-align:right;">1.0x</td>
+          <td style="text-align:right;">38.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0107071</span></td>
+          <td>(FCS) MOXAM 15MG 3X10S</td>
+          <td><span class="div-tag">FOCUS - PHAROS</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">111</td>
+          <td style="text-align:right;">20.2M</td>
+          <td style="text-align:right;">0.8x</td>
+          <td style="text-align:right;">38.0M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0203189</span></td>
+          <td>NELLCO SPECIAL OBH PE COUGH SYRUP 100ML</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">981</td>
+          <td style="text-align:right;">23.6M</td>
+          <td style="text-align:right;">1.0x</td>
+          <td style="text-align:right;">36.4M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">3600015</span></td>
+          <td>(AJH) KOYO SALONPAS BIRU ISI 20S</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td><span style="background:rgba(255,61,90,0.15);color:#ff3d5a;padding:2px 8px;border-radius:4px;font-size:10px;">OOS</span></td>
+          <td style="text-align:right;">1,177</td>
+          <td style="text-align:right;">13.1M</td>
+          <td style="text-align:right;">0.4x</td>
+          <td style="text-align:right;">35.5M</td>
+        </tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="invTableNormal" class="inv-tab-content" style="display:none;">
+    <div class="table-card">
+      <div class="table-header"><div class="table-title">🟢 SKU Normal — Top 20 by Sales Apr-26</div></div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>SKU</th><th>Nama</th><th>Div</th><th>Status</th><th style="text-align:right;">SOH Qty</th><th style="text-align:right;">SOH Rp</th><th style="text-align:right;">MO</th><th style="text-align:right;">Apr-26 Sales</th></tr></thead>
+          <tbody><tr>
+          <td><span class="sku-badge">0305217</span></td>
+          <td>(FCS) BLACKMORES ULTIMATE OMEGA 60S</td>
+          <td><span class="div-tag">FOCUS</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">5,681</td>
+          <td style="text-align:right;">1,203.0M</td>
+          <td style="text-align:right;">1.8x</td>
+          <td style="text-align:right;">1,147.8M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100004282</span></td>
+          <td>ON SITE LIPIDOCARE LIPID PROFILE TEST STRIP 1</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">1,060</td>
+          <td style="text-align:right;">207.4M</td>
+          <td style="text-align:right;">1.7x</td>
+          <td style="text-align:right;">536.1M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100000066</span></td>
+          <td>ON SITE FAMILY DR BLOOD CHOLESTEROL TEST STRI</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">1,514</td>
+          <td style="text-align:right;">228.1M</td>
+          <td style="text-align:right;">1.2x</td>
+          <td style="text-align:right;">349.2M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0105220</span></td>
+          <td>(AJH) RHINOS SR TAB 5X10S</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">1,787</td>
+          <td style="text-align:right;">581.0M</td>
+          <td style="text-align:right;">2.2x</td>
+          <td style="text-align:right;">335.6M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0109706</span></td>
+          <td>(FCS) AVOCEL 5MG TAB 3X10S</td>
+          <td><span class="div-tag">FOCUS - PHAROS</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">1,671</td>
+          <td style="text-align:right;">189.3M</td>
+          <td style="text-align:right;">1.2x</td>
+          <td style="text-align:right;">302.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100000116</span></td>
+          <td>(AJH) NEUROBION FORTE 25X10S</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">642</td>
+          <td style="text-align:right;">606.3M</td>
+          <td style="text-align:right;">2.5x</td>
+          <td style="text-align:right;">265.9M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100000876</span></td>
+          <td>(FCS) NATURELINE VITZ 60S</td>
+          <td><span class="div-tag">FOCUS</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">3,994</td>
+          <td style="text-align:right;">471.8M</td>
+          <td style="text-align:right;">2.9x</td>
+          <td style="text-align:right;">259.0M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0305047</span></td>
+          <td>(AJH) PROVE D3 VITAMIN D3 DROPS 400IU 12.5ML</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">2,507</td>
+          <td style="text-align:right;">444.2M</td>
+          <td style="text-align:right;">2.0x</td>
+          <td style="text-align:right;">246.4M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0304544</span></td>
+          <td>(AJH) CAL-95 1100MG 5X6S</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">1,420</td>
+          <td style="text-align:right;">284.4M</td>
+          <td style="text-align:right;">1.3x</td>
+          <td style="text-align:right;">241.5M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0104115</span></td>
+          <td>(AJH) CATAFLAM 50MG 5X10S</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">1,156</td>
+          <td style="text-align:right;">343.2M</td>
+          <td style="text-align:right;">1.6x</td>
+          <td style="text-align:right;">231.1M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100000058</span></td>
+          <td>ON SITE FAMILY DR BLOOD GLUCOSE TEST STRIP 25</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">1,823</td>
+          <td style="text-align:right;">108.3M</td>
+          <td style="text-align:right;">1.9x</td>
+          <td style="text-align:right;">212.9M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0305230</span></td>
+          <td>(FCS) BLACKMORES JOINT COMFORT 30S</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">2,154</td>
+          <td style="text-align:right;">138.5M</td>
+          <td style="text-align:right;">2.0x</td>
+          <td style="text-align:right;">200.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100006030</span></td>
+          <td>(FCS) NATURELINE VITAMIN B COMPLEX 30S</td>
+          <td><span class="div-tag">FOCUS</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">2,541</td>
+          <td style="text-align:right;">289.8M</td>
+          <td style="text-align:right;">2.4x</td>
+          <td style="text-align:right;">197.3M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0202943</span></td>
+          <td>(AJH) LACTO-B 4X10S</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">1,293</td>
+          <td style="text-align:right;">370.5M</td>
+          <td style="text-align:right;">2.1x</td>
+          <td style="text-align:right;">194.2M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100002542</span></td>
+          <td>OZEMPIC 1.34 MG/ML SINGLE DOSE</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">86</td>
+          <td style="text-align:right;">182.4M</td>
+          <td style="text-align:right;">1.1x</td>
+          <td style="text-align:right;">188.6M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0110259</span></td>
+          <td>(FCS) ACTREL 200MG CAP 3X10S</td>
+          <td><span class="div-tag">FOCUS - PHAROS</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">869</td>
+          <td style="text-align:right;">141.4M</td>
+          <td style="text-align:right;">1.3x</td>
+          <td style="text-align:right;">177.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100002419</span></td>
+          <td>INTERLAC TAB (STRAWBERRY) 3X10S</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">737</td>
+          <td style="text-align:right;">245.0M</td>
+          <td style="text-align:right;">1.7x</td>
+          <td style="text-align:right;">169.6M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">3700010</span></td>
+          <td>(AJH) SIDOMUNCUL TOLAK ANGIN+MADU 15ML 12S</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">6,026</td>
+          <td style="text-align:right;">270.7M</td>
+          <td style="text-align:right;">1.7x</td>
+          <td style="text-align:right;">164.9M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0108002</span></td>
+          <td>(FCS) TORAS 8MG 10X10S</td>
+          <td><span class="div-tag">FOCUS - PHAROS</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">680</td>
+          <td style="text-align:right;">181.3M</td>
+          <td style="text-align:right;">1.7x</td>
+          <td style="text-align:right;">162.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0110490</span></td>
+          <td>(AJH) FORXIGA 10MG 30S</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td><span style="background:rgba(0,229,160,0.15);color:#00e5a0;padding:2px 8px;border-radius:4px;font-size:10px;">NORMAL</span></td>
+          <td style="text-align:right;">358</td>
+          <td style="text-align:right;">220.5M</td>
+          <td style="text-align:right;">1.4x</td>
+          <td style="text-align:right;">162.5M</td>
+        </tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="invTableOver" class="inv-tab-content" style="display:none;">
+    <div class="table-card">
+      <div class="table-header"><div class="table-title">🟡 SKU Overstock — Top 20 by MO Tertinggi</div></div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>SKU</th><th>Nama</th><th>Div</th><th>Status</th><th style="text-align:right;">SOH Qty</th><th style="text-align:right;">SOH Rp</th><th style="text-align:right;">MO</th><th style="text-align:right;">Apr-26 Sales</th></tr></thead>
+          <tbody><tr>
+          <td><span class="sku-badge">100010610</span></td>
+          <td>(FCS) YUMEI FAIBATOX BOX 1X15S</td>
+          <td><span class="div-tag">FOCUS - PRIVATE LABEL</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">5,008</td>
+          <td style="text-align:right;">430.5M</td>
+          <td style="text-align:right;">200.9x</td>
+          <td style="text-align:right;">4.8M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100008721</span></td>
+          <td>(FCS) ANSHIN VITA ZEDOX 30S</td>
+          <td><span class="div-tag">FOCUS - PRIVATE LABEL</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">5,233</td>
+          <td style="text-align:right;">239.9M</td>
+          <td style="text-align:right;">99.1x</td>
+          <td style="text-align:right;">5.5M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100008101</span></td>
+          <td>(FCS) ANSHIN VITA HEPAWELL 30S</td>
+          <td><span class="div-tag">FOCUS - PRIVATE LABEL</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">4,922</td>
+          <td style="text-align:right;">360.9M</td>
+          <td style="text-align:right;">86.1x</td>
+          <td style="text-align:right;">8.9M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100007947</span></td>
+          <td>(FCS) NAGOMI BONASI 30S</td>
+          <td><span class="div-tag">FOCUS - PRIVATE LABEL</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">4,758</td>
+          <td style="text-align:right;">169.2M</td>
+          <td style="text-align:right;">84.0x</td>
+          <td style="text-align:right;">4.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100000769</span></td>
+          <td>FAMILYDR URIC ACID METER</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">499</td>
+          <td style="text-align:right;">110.1M</td>
+          <td style="text-align:right;">83.2x</td>
+          <td style="text-align:right;">1.8M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100006055</span></td>
+          <td>(FCS) NATURELINE VITAMIN E 200 IU 30S</td>
+          <td><span class="div-tag">FOCUS</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">1,798</td>
+          <td style="text-align:right;">215.7M</td>
+          <td style="text-align:right;">83.0x</td>
+          <td style="text-align:right;">4.3M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100007475</span></td>
+          <td>ON SITE FAMILY DR BLOOD CHOLESTEROL TEST STRI</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">350</td>
+          <td style="text-align:right;">131.6M</td>
+          <td style="text-align:right;">63.4x</td>
+          <td style="text-align:right;">2.9M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100006014</span></td>
+          <td>(FCS) NATURELINE KIDS BUMIN 120 ML</td>
+          <td><span class="div-tag">FOCUS</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">1,646</td>
+          <td style="text-align:right;">282.5M</td>
+          <td style="text-align:right;">63.3x</td>
+          <td style="text-align:right;">7.5M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100010172</span></td>
+          <td>(FCS) PARANOX TAB 10X10S</td>
+          <td><span class="div-tag">FOCUS</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">9,236</td>
+          <td style="text-align:right;">383.8M</td>
+          <td style="text-align:right;">61.4x</td>
+          <td style="text-align:right;">16.4M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100000165</span></td>
+          <td>(FCS) UC-FLEX 40MG/80MG/200IU 3X10S</td>
+          <td><span class="div-tag">FOCUS</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">429</td>
+          <td style="text-align:right;">48.5M</td>
+          <td style="text-align:right;">61.2x</td>
+          <td style="text-align:right;">1.2M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100006139</span></td>
+          <td>(FCS) NATURELINE HABATMED 30S</td>
+          <td><span class="div-tag">FOCUS</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">1,971</td>
+          <td style="text-align:right;">257.3M</td>
+          <td style="text-align:right;">56.7x</td>
+          <td style="text-align:right;">7.6M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100008176</span></td>
+          <td>(FCS) ANSHIN VITA KENKO BUBUK MURBEI KLASIK 3</td>
+          <td><span class="div-tag">FOCUS - PRIVATE LABEL</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">9,484</td>
+          <td style="text-align:right;">391.9M</td>
+          <td style="text-align:right;">55.8x</td>
+          <td style="text-align:right;">17.6M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100002443</span></td>
+          <td>(FCS) MICROLIFE THERMOMETER FR NC200</td>
+          <td><span class="div-tag">FOCUS</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">971</td>
+          <td style="text-align:right;">348.6M</td>
+          <td style="text-align:right;">53.9x</td>
+          <td style="text-align:right;">10.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100010511</span></td>
+          <td>PARATUSIN DMP BOX 20X10'S</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">484</td>
+          <td style="text-align:right;">113.6M</td>
+          <td style="text-align:right;">50.4x</td>
+          <td style="text-align:right;">2.8M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100010222</span></td>
+          <td>ANTIMO BOX 72X10'S (NEW)</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">383</td>
+          <td style="text-align:right;">110.3M</td>
+          <td style="text-align:right;">49.0x</td>
+          <td style="text-align:right;">2.8M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100008820</span></td>
+          <td>(FCS) ANSHIN VITA LIPOMED 30S</td>
+          <td><span class="div-tag">FOCUS - PRIVATE LABEL</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">4,777</td>
+          <td style="text-align:right;">151.2M</td>
+          <td style="text-align:right;">42.4x</td>
+          <td style="text-align:right;">11.1M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100006022</span></td>
+          <td>(FCS) NATURELINE BRIGHT 120 ML</td>
+          <td><span class="div-tag">FOCUS</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">1,684</td>
+          <td style="text-align:right;">177.0M</td>
+          <td style="text-align:right;">40.1x</td>
+          <td style="text-align:right;">7.1M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100003250</span></td>
+          <td>PARAMEX FLU & BATUK PE 25X4S (NEW)</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">884</td>
+          <td style="text-align:right;">50.6M</td>
+          <td style="text-align:right;">40.1x</td>
+          <td style="text-align:right;">1.6M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100002237</span></td>
+          <td>(FCS) NATURELINE MCN 30S</td>
+          <td><span class="div-tag">FOCUS</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">3,611</td>
+          <td style="text-align:right;">517.9M</td>
+          <td style="text-align:right;">38.0x</td>
+          <td style="text-align:right;">22.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100005990</span></td>
+          <td>(FCS) HEXBIO 10S</td>
+          <td><span class="div-tag">FOCUS</span></td>
+          <td><span style="background:rgba(255,193,69,0.15);color:#ffc145;padding:2px 8px;border-radius:4px;font-size:10px;">OVERSTOCK</span></td>
+          <td style="text-align:right;">2,416</td>
+          <td style="text-align:right;">150.2M</td>
+          <td style="text-align:right;">37.4x</td>
+          <td style="text-align:right;">8.1M</td>
+        </tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<div id="tab-alerts" class="section">
+  <div class="insight-box danger">
+    <div class="insight-title red">🚨 Action Required — Critical Stock Alerts</div>
+    <div class="insight-text">
+      Tabel berikut menampilkan item Pareto <strong>AA, A, B</strong> yang berada dalam kondisi <strong>OOS / Low Stock / Normal mendekati batas bawah</strong>. Prioritaskan reorder berdasarkan Pareto dan nilai BE Sales.
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <div class="table-title">⚠ Alert Items — Pareto AA / A / B</div>
+      <span class="badge badge-blue" id="alertCount">30 items</span>
+    </div>
+    <div class="filter-row" id="alertFilters">
+      <button class="filter-btn active" onclick="filterAlerts('ALL')">ALL</button>
+      <button class="filter-btn" onclick="filterAlerts('OOS')">🔴 OOS</button>
+      <button class="filter-btn" onclick="filterAlerts('Low Stock')">🟠 Low Stock</button>
+      <button class="filter-btn" onclick="filterAlerts('Normal')">🟢 Normal</button>
+      <button class="filter-btn" onclick="filterAlerts('AA')">Pareto AA</button>
+      <button class="filter-btn" onclick="filterAlerts('A')">Pareto A</button>
+      <button class="filter-btn" onclick="filterAlerts('B')">Pareto B</button>
+    </div>
+    <div class="table-scroll">
+      <table id="alertTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>SKU Description</th>
+            <th>Division</th>
+            <th>Pareto</th>
+            <th>Status</th>
+            <th>MO (bulan)</th>
+            <th>SOH Total</th>
+            <th>BE Value (Juta)</th>
+          </tr>
+        </thead>
+        <tbody id="alertBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== OVERSTOCK ===================== -->
+<div id="tab-overstock" class="section">
+  <div class="kpi-grid">
+    <div class="kpi-card blue">
+      <div class="kpi-label">Total Overstock SKU</div>
+      <div class="kpi-value blue">2,980</div>
+      <div class="kpi-unit">SKU MO &gt; 1 bulan</div>
+      <div class="kpi-sub">Active Overstock: 2,215</div>
+    </div>
+    <div class="kpi-card yellow">
+      <div class="kpi-label">HS Avg MO</div>
+      <div class="kpi-value yellow">13.1×</div>
+      <div class="kpi-unit">Health Supplement</div>
+      <div class="kpi-sub">Tertinggi dari semua divisi</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">AA/A Overstock</div>
+      <div class="kpi-value orange">377</div>
+      <div class="kpi-unit">Item high-value kelebihan stok</div>
+      <div class="kpi-sub">Perlu PO hold / return plan</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Terbesar MO</div>
+      <div class="kpi-value green">35×</div>
+      <div class="kpi-unit">MO Tertinggi (bulan)</div>
+      <div class="kpi-sub">Perlu immediate action</div>
+    </div>
+  </div>
+
+  <div class="insight-box warn">
+    <div class="insight-title yellow">💰 Tied-Up Capital Alert</div>
+    <div class="insight-text">
+      Top 20 overstock items (semua Pareto AA) memiliki total SOH yang signifikan. <strong>Blackmores Ultimate Omega 60S</strong> saja memiliki SOH 5.681 unit senilai estimasi ratusan juta Rp. <strong>Health Supplement &amp; Consignment</strong> memiliki rata-rata MO 12.5–13.1 bulan — pertimbangkan negosiasi return ke supplier atau promo khusus untuk clearing stock.
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <div class="table-title">🔵 Top 20 Overstock — High Value (Pareto AA)</div>
+      <span class="badge badge-blue">Sorted by BE Value</span>
+    </div>
+    <div class="table-scroll">
+      <table id="overTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>SKU Description</th>
+            <th>Division</th>
+            <th>Pareto</th>
+            <th>MO (bulan)</th>
+            <th>SOH Total</th>
+            <th>BE Value (Juta Rp)</th>
+            <th>Risk Level</th>
+          </tr>
+        </thead>
+        <tbody id="overBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DIVISION ===================== -->
+<div id="tab-division" class="section">
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">BE Sales Value by Division</div>
+      <div class="chart-sub">Miliar Rp — Estimasi Mei 2026</div>
+      <canvas id="divBar" height="240"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Avg MO by Division</div>
+      <div class="chart-sub">Bulan — semakin tinggi = semakin overstock</div>
+      <canvas id="moBar" height="240"></canvas>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <div class="table-title">Division Inventory Summary</div>
+      <span class="badge badge-green">8 Divisions</span>
+    </div>
+    <table id="divTable">
+      <thead>
+        <tr>
+          <th>Division</th>
+          <th>SKU</th>
+          <th>BE Value (Miliar)</th>
+          <th>OOS</th>
+          <th>Overstock</th>
+          <th>Normal</th>
+          <th>Avg MO</th>
+          <th>Dominance</th>
+        </tr>
+      </thead>
+      <tbody id="divBody"></tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- ===================== REORDER SUGGESTION ===================== -->
+<div id="tab-reorder" class="section">
+
+  <div class="insight-box">
+    <div class="insight-title green">📋 Reorder Suggestion — Berdasarkan Lead Time PO</div>
+    <div class="insight-text">
+      Sheet ini menghitung <strong>Reorder Point (ROP)</strong> dan <strong>Suggested Order Qty (SOQ)</strong> berdasarkan Average Daily Sales, Lead Time PO (hari), dan Safety Stock. Item diurutkan berdasarkan urgensi. Upload data BE terbaru di tab <em>Upload Data</em> untuk refresh otomatis.
+    </div>
+  </div>
+
+  <div class="reorder-kpi">
+    <div class="kpi-card red"><div class="kpi-label">Critical — Order Now</div><div class="kpi-value red" id="ro-critical">0</div><div class="kpi-unit">SKU perlu PO segera</div></div>
+    <div class="kpi-card orange"><div class="kpi-label">Urgent — ≤3 hari</div><div class="kpi-value orange" id="ro-urgent">0</div><div class="kpi-unit">SKU dalam 3 hari</div></div>
+    <div class="kpi-card yellow"><div class="kpi-label">Plan — ≤7 hari</div><div class="kpi-value yellow" id="ro-normal">0</div><div class="kpi-unit">SKU perlu diplan</div></div>
+    <div class="kpi-card blue"><div class="kpi-label">Monitor — ≤14 hari</div><div class="kpi-value blue" id="ro-monitor">0</div><div class="kpi-unit">SKU dipantau</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Est. Total PO Value</div><div class="kpi-value green" id="ro-value">0</div><div class="kpi-unit">Juta Rp</div></div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <div class="table-title">Reorder Suggestion Sheet</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="badge badge-blue" id="reorderCount">0 items</span>
+        <button class="btn-secondary" style="font-size:11px;padding:5px 12px;" onclick="exportReorder()">⬇ Export CSV</button>
+      </div>
+    </div>
+    <div class="filter-row" id="reorderFilters">
+      <button class="filter-btn active" onclick="filterReorder('ALL')">ALL</button>
+      <button class="filter-btn" onclick="filterReorder('CRITICAL')">🔴 Critical</button>
+      <button class="filter-btn" onclick="filterReorder('URGENT')">🟠 Urgent</button>
+      <button class="filter-btn" onclick="filterReorder('PLAN')">🟡 Plan</button>
+      <button class="filter-btn" onclick="filterReorder('MONITOR')">🔵 Monitor</button>
+    </div>
+    <div class="table-scroll" style="max-height:480px;">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>SKU Description</th>
+            <th>Division</th>
+            <th>Pareto</th>
+            <th>Status Saat Ini</th>
+            <th>SOH</th>
+            <th>Avg Daily Sales</th>
+            <th>Lead Time (hr)</th>
+            <th>ROP</th>
+            <th>Days Cover</th>
+            <th>SOQ (unit)</th>
+            <th>Est. PO Value (Jt)</th>
+            <th>Priority</th>
+          </tr>
+        </thead>
+        <tbody id="reorderBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="insight-box warn" style="margin-top:16px;">
+    <div class="insight-title yellow">⚙️ Asumsi Kalkulasi Lead Time</div>
+    <div class="insight-text">
+      Lead Time default: <strong>Ethical/OTC = 7 hari</strong>, <strong>Health Supplement = 14 hari</strong>, <strong>Medical Equipment = 10 hari</strong>, <strong>lainnya = 7 hari</strong>. Safety Stock = 1.5× rata-rata daily sales × lead time. Upload file BE untuk override dengan data aktual. ROP = (Avg Daily Sales × Lead Time) + Safety Stock.
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MOM COMPARISON ===================== -->
+
+<!-- COMPARISON TAB CONTENT - REBUILT WITH REAL DATA -->
+<div id="tab-comparison" class="section">
+
+  <!-- KPI Row -->
+  <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:24px;">
+    <div class="kpi-card blue">
+      <div class="kpi-label">Apr-26 Sales</div>
+      <div class="kpi-value">38.9B</div>
+      <div class="kpi-delta negative">-9.2% vs Mar-26</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Apr-26 GP (Rp)</div>
+      <div class="kpi-value">9.58B</div>
+      <div class="kpi-delta positive">Gross Profit</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Apr-26 GP%</div>
+      <div class="kpi-value">24.6%</div>
+      <div class="kpi-delta positive">Best GP% 18 bulan</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Mei-26 Sales (1-17)</div>
+      <div class="kpi-value">22.4B</div>
+      <div class="kpi-delta" style="color:var(--muted2);">Partial / estimasi</div>
+    </div>
+    <div class="kpi-card yellow">
+      <div class="kpi-label">Trend 18 Bulan</div>
+      <div class="kpi-value">+51%</div>
+      <div class="kpi-delta positive">Dec-24 → Apr-26</div>
+    </div>
+  </div>
+
+  <!-- Sales Value MoM Chart -->
+  <div class="chart-card" style="margin-bottom:20px;">
+    <div class="chart-title">📈 Sales Value MoM — 23 Bulan (Jul 2024 – Mei 2026 partial)</div>
+    <div class="chart-sub">Net Sales per bulan (Miliar Rp) · hover untuk detail</div>
+    <canvas id="salesTrendChart" height="130"></canvas>
+  </div>
+
+  <!-- GP & GP% Chart -->
+  <div class="comp-grid" style="margin-bottom:20px;">
+    <div class="chart-card">
+      <div class="chart-title">💰 Gross Profit (Rp) MoM</div>
+      <div class="chart-sub">GP Rp tersedia mulai Okt-24, Des-24, Jan-25+</div>
+      <canvas id="gpRpChart" height="200"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">📊 GP% MoM</div>
+      <div class="chart-sub">Gross Profit Margin % per bulan</div>
+      <canvas id="gpPctChart" height="200"></canvas>
+    </div>
+  </div>
+
+  <!-- MoM Growth Chart -->
+  <div class="chart-card" style="margin-bottom:20px;">
+    <div class="chart-title">📉 Growth % MoM (Sales Value)</div>
+    <div class="chart-sub">Perubahan % Sales Value bulan ke bulan · hijau = naik, merah = turun</div>
+    <canvas id="momGrowthChart" height="110"></canvas>
+  </div>
+
+  <!-- Top Growing / Declining SKUs -->
+  <div class="comp-grid" style="margin-bottom:20px;">
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-title">🚀 Top 10 Growing SKU — Apr-26 vs Mar-26</div>
+        <span class="badge badge-green">+Rp tertinggi</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr>
+            <th>SKU</th><th>Nama</th><th>Div</th>
+            <th>Δ Rp</th><th>Δ%</th><th>Mar-26</th><th>Apr-26</th>
+          </tr></thead>
+          <tbody><tr>
+          <td><span class="sku-badge">100000876</span></td>
+          <td>(FCS) NATURELINE VITZ 60S</td>
+          <td><span class="div-tag">FOCUS</span></td>
+          <td style="color:var(--accent);font-weight:600;">+107.0M</td>
+          <td style="color:var(--accent);">+70.4%</td>
+          <td>152.0M</td>
+          <td>259.0M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100004282</span></td>
+          <td>ON SITE LIPIDOCARE LIPID PROFILE TEST STRIP 1</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td style="color:var(--accent);font-weight:600;">+80.9M</td>
+          <td style="color:var(--accent);">+17.8%</td>
+          <td>455.2M</td>
+          <td>536.1M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">2100655</span></td>
+          <td>VITABUMIN MADU IKAN GABUS 60ML</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td style="color:var(--accent);font-weight:600;">+76.8M</td>
+          <td style="color:var(--accent);">+1149.6%</td>
+          <td>6.7M</td>
+          <td>83.5M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0305217</span></td>
+          <td>(FCS) BLACKMORES ULTIMATE OMEGA 60S</td>
+          <td><span class="div-tag">FOCUS</span></td>
+          <td style="color:var(--accent);font-weight:600;">+65.4M</td>
+          <td style="color:var(--accent);">+6.0%</td>
+          <td>1,082.5M</td>
+          <td>1,147.8M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100007186</span></td>
+          <td>WEGOVY 1.0 MG</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td style="color:var(--accent);font-weight:600;">+52.0M</td>
+          <td style="color:var(--accent);">+211.1%</td>
+          <td>24.6M</td>
+          <td>76.6M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0305348</span></td>
+          <td>BLACKMORES BIO D3 1000IU 60S</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td style="color:var(--accent);font-weight:600;">+43.7M</td>
+          <td style="color:var(--accent);">+33.1%</td>
+          <td>132.1M</td>
+          <td>175.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100007210</span></td>
+          <td>WEGOVY 2.4 MG</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td style="color:var(--accent);font-weight:600;">+38.1M</td>
+          <td style="color:var(--accent);">+80.0%</td>
+          <td>47.6M</td>
+          <td>85.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0305230</span></td>
+          <td>(FCS) BLACKMORES JOINT COMFORT 30S</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td style="color:var(--accent);font-weight:600;">+37.6M</td>
+          <td style="color:var(--accent);">+23.0%</td>
+          <td>163.2M</td>
+          <td>200.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">3700001</span></td>
+          <td>(AJH) FUFANG EJIAO J 20ML 12S</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td style="color:var(--accent);font-weight:600;">+35.5M</td>
+          <td style="color:var(--accent);">+18.4%</td>
+          <td>193.2M</td>
+          <td>228.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">2100875</span></td>
+          <td>MADU URAY NATURAL ROYAL JELLY 875G</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td style="color:var(--accent);font-weight:600;">+33.8M</td>
+          <td style="color:var(--accent);">+116.9%</td>
+          <td>28.9M</td>
+          <td>62.7M</td>
+        </tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-title">📉 Top 10 Declining SKU — Apr-26 vs Mar-26</div>
+        <span class="badge" style="background:rgba(255,61,90,0.12);color:#ff3d5a;border:1px solid rgba(255,61,90,0.25);">-Rp terbesar</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr>
+            <th>SKU</th><th>Nama</th><th>Div</th>
+            <th>Δ Rp</th><th>Δ%</th><th>Mar-26</th><th>Apr-26</th>
+          </tr></thead>
+          <tbody><tr>
+          <td><span class="sku-badge">100007616</span></td>
+          <td>VINDA DELUXE FACIAL TISSUE SOFT PACK 2X330'S</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td style="color:var(--danger);font-weight:600;">-187.7M</td>
+          <td style="color:var(--danger);">-87.8%</td>
+          <td>213.8M</td>
+          <td>26.0M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">2100876</span></td>
+          <td>MADU URAY NATURAL HONEY 150G</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td style="color:var(--danger);font-weight:600;">-176.0M</td>
+          <td style="color:var(--danger);">-87.7%</td>
+          <td>200.7M</td>
+          <td>24.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100008374</span></td>
+          <td>(FCS) ANSHIN VITA D3 SURE 30S</td>
+          <td><span class="div-tag">FOCUS - PRIVATE LABEL</span></td>
+          <td style="color:var(--danger);font-weight:600;">-166.8M</td>
+          <td style="color:var(--danger);">-82.8%</td>
+          <td>201.6M</td>
+          <td>34.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0304888</span></td>
+          <td>BLACKMORES MULTIVITAMINS+MINERALS 30S</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td style="color:var(--danger);font-weight:600;">-136.7M</td>
+          <td style="color:var(--danger);">-67.9%</td>
+          <td>201.3M</td>
+          <td>64.6M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0105220</span></td>
+          <td>(AJH) RHINOS SR TAB 5X10S</td>
+          <td><span class="div-tag">AJH</span></td>
+          <td style="color:var(--danger);font-weight:600;">-132.1M</td>
+          <td style="color:var(--danger);">-28.2%</td>
+          <td>467.8M</td>
+          <td>335.6M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">3600010</span></td>
+          <td>SALONPAS PAIN RELIEF PATCH BOX 10X3S</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td style="color:var(--danger);font-weight:600;">-126.6M</td>
+          <td style="color:var(--danger);">-89.3%</td>
+          <td>141.8M</td>
+          <td>15.2M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">100006030</span></td>
+          <td>(FCS) NATURELINE VITAMIN B COMPLEX 30S</td>
+          <td><span class="div-tag">FOCUS</span></td>
+          <td style="color:var(--danger);font-weight:600;">-109.1M</td>
+          <td style="color:var(--danger);">-35.6%</td>
+          <td>306.4M</td>
+          <td>197.3M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0109706</span></td>
+          <td>(FCS) AVOCEL 5MG TAB 3X10S</td>
+          <td><span class="div-tag">FOCUS - PHAROS</span></td>
+          <td style="color:var(--danger);font-weight:600;">-84.1M</td>
+          <td style="color:var(--danger);">-21.7%</td>
+          <td>386.8M</td>
+          <td>302.7M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0109383</span></td>
+          <td>(FCS) ETHIROS 300MG 2X10S</td>
+          <td><span class="div-tag">FOCUS - PHAROS</span></td>
+          <td style="color:var(--danger);font-weight:600;">-80.1M</td>
+          <td style="color:var(--danger);">-33.0%</td>
+          <td>242.6M</td>
+          <td>162.5M</td>
+        </tr>
+<tr>
+          <td><span class="sku-badge">0305151</span></td>
+          <td>REDOXON TRIPLE ACTION JERUK 1000MG/10MG 10S</td>
+          <td><span class="div-tag">REGULAR</span></td>
+          <td style="color:var(--danger);font-weight:600;">-78.9M</td>
+          <td style="color:var(--danger);">-78.2%</td>
+          <td>100.8M</td>
+          <td>22.0M</td>
+        </tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ===================== UPLOAD DATA ===================== -->
+<div id="tab-upload" class="section">
+  <div class="upload-section">
+    <div class="insight-box">
+      <div class="insight-title green">⬆ Upload BE File — Auto Refresh Dashboard</div>
+      <div class="insight-text">
+        Upload file <strong>Excel (.xlsx)</strong> atau <strong>CSV</strong> hasil export BE. Dashboard akan otomatis memperbarui semua KPI, chart, tabel alert, overstock, dan reorder suggestion. Data bulan sebelumnya tersimpan sebagai history untuk comparison MoM.
+      </div>
+    </div>
+
+    <div class="upload-zone-large" id="dropZone" onclick="document.getElementById('beFileInput').click()">
+      <div class="upload-icon">📂</div>
+      <div class="upload-title">Drop file BE di sini atau klik untuk pilih</div>
+      <div class="upload-hint">
+        Format didukung: <strong>.xlsx, .xls, .csv</strong><br>
+        Kolom yang dideteksi: <em>SKU / Item Code, Description, Division, SOH, BE Sales Value, Pareto Class, Status</em><br>
+        Max file size: 10MB
+      </div>
+      <input type="file" id="beFileInput" accept=".xlsx,.xls,.csv" onchange="handleFileUpload(this)">
+    </div>
+
+    <div class="upload-parse-log" id="parseLog">
+      <div style="color:var(--muted);font-size:11px;letter-spacing:0.05em;">LOG OUTPUT</div>
+    </div>
+
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;" id="uploadActions" style="display:none;">
+      <button class="btn-primary" id="btnApply" onclick="applyUploadedData()" style="display:none;">✓ Apply & Refresh Dashboard</button>
+      <button class="btn-secondary" onclick="clearUploadPreview()">✕ Batal</button>
+    </div>
+
+    <div class="upload-history" id="uploadHistory">
+      <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted2);margin-bottom:10px;">Upload History</div>
+      <div id="uploadHistoryList">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <div class="insight-box warn" style="margin-top:20px;">
+      <div class="insight-title yellow">📋 Panduan Mapping Kolom</div>
+      <div class="insight-text" style="font-size:11px;">
+        <strong style="color:var(--warn)">Kolom wajib ada di file BE kamu:</strong><br>
+        • <code style="color:var(--accent)">description</code> / <code style="color:var(--accent)">nama</code> / <code style="color:var(--accent)">item</code> — Nama SKU<br>
+        • <code style="color:var(--accent)">division</code> / <code style="color:var(--accent)">divisi</code> — Divisi produk<br>
+        • <code style="color:var(--accent)">soh</code> / <code style="color:var(--accent)">stock</code> / <code style="color:var(--accent)">qty</code> — Stock on hand<br>
+        • <code style="color:var(--accent)">be_value</code> / <code style="color:var(--accent)">be sales</code> / <code style="color:var(--accent)">nilai</code> — BE Sales Value<br>
+        • <code style="color:var(--accent)">pareto</code> / <code style="color:var(--accent)">class</code> — Pareto class (AA/A/B/C/D/F)<br>
+        • <code style="color:var(--accent)">status</code> — OOS / Low Stock / Normal / Overstock<br>
+        • <code style="color:var(--accent)">mo</code> / <code style="color:var(--accent)">months_of_supply</code> — Month of Supply
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toastIcon">✓</span><span id="toastMsg">Done</span></div>
+
+<script>
+const DATA = {"kpi":{"total_sku":7875,"active_sku":2938,"be_value_mei":40.81,"soh_store_rp":89.64,"soh_apd_rp":9.59,"avg_gp_pct":9.7,"be_gp_rp":10.09,"oos_count":4727,"low_count":52,"normal_count":116,"over_count":2980,"active_oos":617,"active_low":28,"active_normal":78,"active_over":2215},"monthly_trend":[{"month":"Jun 25","value":26.422,"gp":6.437},{"month":"Jul 25","value":28.07,"gp":6.898},{"month":"Aug 25","value":31.584,"gp":7.601},{"month":"Sep 25","value":30.931,"gp":7.556},{"month":"Oct 25","value":33.842,"gp":7.839},{"month":"Nov 25","value":34.505,"gp":7.912},{"month":"Dec 25","value":37.793,"gp":8.326},{"month":"Jan 26","value":36.322,"gp":8.506},{"month":"Feb 26","value":35.112,"gp":8.332},{"month":"Mar 26","value":42.816,"gp":9.782},{"month":"Apr 26","value":38.894,"gp":9.577},{"month":"Mei 26 (BE)","value":40.812,"gp":10.095}],"pareto_data":[{"pareto":"AA","OOS":0,"Low Stock":0,"Normal":8,"Overstock":107},{"pareto":"A","OOS":0,"Low Stock":0,"Normal":11,"Overstock":270},{"pareto":"B","OOS":0,"Low Stock":1,"Normal":14,"Overstock":296},{"pareto":"C","OOS":3,"Low Stock":4,"Normal":17,"Overstock":521},{"pareto":"D","OOS":19,"Low Stock":3,"Normal":7,"Overstock":453},{"pareto":"F","OOS":4704,"Low Stock":44,"Normal":59,"Overstock":1320},{"pareto":"NEW","OOS":1,"Low Stock":0,"Normal":0,"Overstock":13}],"div_data":[{"div":"ETHICAL","be_value":16.01,"oos":598,"overstock":885,"normal":28,"sku":1535,"avg_mo":5.2},{"div":"HEALTH SUPPLEMENT","be_value":8.59,"oos":397,"overstock":468,"normal":9,"sku":880,"avg_mo":13.1},{"div":"OTC","be_value":6.31,"oos":198,"overstock":538,"normal":33,"sku":772,"avg_mo":4.3},{"div":"MEDICAL EQUIPMENT","be_value":3.82,"oos":567,"overstock":281,"normal":22,"sku":875,"avg_mo":2.8},{"div":"HEALTH SUPPLEMENT-CONSIGNMENT","be_value":2.36,"oos":14,"overstock":40,"normal":0,"sku":56,"avg_mo":12.5},{"div":"PERSONAL CARE","be_value":1.96,"oos":1090,"overstock":502,"normal":12,"sku":1605,"avg_mo":3.0},{"div":"MUM & BABY","be_value":1.18,"oos":142,"overstock":98,"normal":8,"sku":249,"avg_mo":3.9},{"div":"GENERAL MERCHANDISE","be_value":0.55,"oos":1719,"overstock":168,"normal":4,"sku":1891,"avg_mo":0.7}],"alert_list":[{"name":"ONEMED MASKER BEDAH KARET PUTIH BOX ISI 50'S PUTIH","pareto":"B","status":"Low Stock","mo":0.14,"soh":617.0,"be_val":75.0,"div":"MEDICAL EQUIPMENT"},{"name":"ON SITE FAMILY DR BLOOD URIC ACID TEST STRIP 25S","pareto":"AA","status":"Normal","mo":0.7,"soh":647.1,"be_val":204.4,"div":"MEDICAL EQUIPMENT"},{"name":"BLACKMORES BIO D3 1000IU 60S","pareto":"AA","status":"Normal","mo":0.93,"soh":1515.9,"be_val":153.0,"div":"HEALTH SUPPLEMENT"},{"name":"(AJH) NORVASK 5MG 3X10S","pareto":"AA","status":"Normal","mo":0.73,"soh":537.3,"be_val":144.8,"div":"ETHICAL"},{"name":"OZEMPIC 1.34 MG/ML DUAL DOSE","pareto":"AA","status":"Normal","mo":0.9,"soh":53.0,"be_val":140.4,"div":"ETHICAL"},{"name":"(FCS) ANSHIN VITA D-KWELL 30'S","pareto":"AA","status":"Normal","mo":0.97,"soh":1229.9,"be_val":135.7,"div":"HEALTH SUPPLEMENT"},{"name":"CETAPHIL ULTRA GENTLE BODY WASH 500ML","pareto":"B","status":"Normal","mo":0.29,"soh":370.0,"be_val":126.4,"div":"MUM & BABY"},{"name":"ALOCLAIR PLUS SPRAY 15ML","pareto":"A","status":"Normal","mo":0.73,"soh":757.0,"be_val":114.3,"div":"OTC"},{"name":"WEGOVY 1.0 MG","pareto":"A","status":"Normal","mo":0.55,"soh":20.0,"be_val":99.7,"div":"ETHICAL"},{"name":"(FCS) HERCUM 0,05% 10GR","pareto":"AA","status":"Normal","mo":1.0,"soh":1557.0,"be_val":94.3,"div":"ETHICAL"},{"name":"VINDA DELUXE FACIAL TISSUE SOFT PACK 2X330'S","pareto":"AA","status":"Normal","mo":0.44,"soh":3461.0,"be_val":76.7,"div":"PERSONAL CARE"},{"name":"VISTAT 120MG 3X10S","pareto":"A","status":"Normal","mo":0.97,"soh":336.9,"be_val":73.1,"div":"ETHICAL"},{"name":"ALOCLAIR PLUS GEL 8ML","pareto":"A","status":"Normal","mo":0.71,"soh":478.0,"be_val":65.6,"div":"OTC"},{"name":"NEOCATE LCP 400GR","pareto":"A","status":"Normal","mo":0.82,"soh":98.0,"be_val":48.7,"div":"MUM & BABY"},{"name":"(AJH) PARATUSIN TABLET 20X10S","pareto":"AA","status":"Normal","mo":0.24,"soh":36.8,"be_val":45.2,"div":"OTC"},{"name":"(AJH) MINYAK KAYU PUTIH CAP LANG 60ML","pareto":"A","status":"Normal","mo":0.81,"soh":1779.0,"be_val":41.7,"div":"OTC"},{"name":"(AJH) SANMOL PARACETAMOL SYRUP 60ML","pareto":"A","status":"Normal","mo":0.94,"soh":1986.0,"be_val":41.0,"div":"OTC"},{"name":"LEUKOPOR 2.50CM X 9.2M + DISPENSER","pareto":"B","status":"Normal","mo":0.62,"soh":469.0,"be_val":38.4,"div":"MEDICAL EQUIPMENT"},{"name":"(AJH) KOYO SALONPAS BIRU ISI 20S","pareto":"A","status":"Normal","mo":0.4,"soh":1177.1,"be_val":34.7,"div":"OTC"},{"name":"(FCS) MINOSEP EXTRA 60 ML","pareto":"B","status":"Normal","mo":0.53,"soh":627.0,"be_val":34.4,"div":"OTC"},{"name":"NELLCO SPECIAL OBH PE COUGH SYRUP 100ML","pareto":"A","status":"Normal","mo":0.95,"soh":981.0,"be_val":30.2,"div":"OTC"},{"name":"KASA STERIL 16/16 PACK","pareto":"B","status":"Normal","mo":0.85,"soh":2165.0,"be_val":29.5,"div":"MEDICAL EQUIPMENT"},{"name":"ONEMED MASKER UFO DUCKBILL BOX ISI 30'S","pareto":"B","status":"Normal","mo":0.98,"soh":819.0,"be_val":25.2,"div":"MEDICAL EQUIPMENT"},{"name":"SATORIA SODIUM CHLORIDE 0.9% INFUS 500ML","pareto":"B","status":"Normal","mo":0.61,"soh":1497.0,"be_val":22.8,"div":"ETHICAL"},{"name":"(AJH) CALADINE LOTION 95ML","pareto":"B","status":"Normal","mo":0.37,"soh":369.0,"be_val":21.2,"div":"MUM & BABY"},{"name":"ONEMED KASA STERIL 10S","pareto":"B","status":"Normal","mo":0.91,"soh":2716.0,"be_val":19.1,"div":"MEDICAL EQUIPMENT"},{"name":"(AJH) KOYO SALONPAS BIRU BOX 10S","pareto":"B","status":"Normal","mo":0.97,"soh":276.9,"be_val":18.1,"div":"OTC"},{"name":"EFISOL LOZENGES 20S","pareto":"B","status":"Normal","mo":0.87,"soh":468.5,"be_val":18.0,"div":"ETHICAL"},{"name":"(AJH) NEOZEP FORTE 25 X 4S","pareto":"B","status":"Normal","mo":0.98,"soh":249.7,"be_val":16.6,"div":"OTC"},{"name":"FEBURIC 80MG 3X10S","pareto":"A","status":"Normal","mo":0.43,"soh":8.7,"be_val":15.7,"div":"ETHICAL"}],"over_list":[{"name":"(FCS) BLACKMORES ULTIMATE OMEGA 60S","pareto":"AA","mo":1.8,"soh":5681.3,"be_val":1101.7,"div":"HEALTH SUPPLEMENT"},{"name":"ON SITE LIPIDOCARE LIPID PROFILE TEST STRIP 10S","pareto":"AA","mo":1.2,"soh":1060.1,"be_val":608.6,"div":"MEDICAL EQUIPMENT"},{"name":"(AJH) RHINOS SR TAB 5X10S","pareto":"AA","mo":2.1,"soh":1786.5,"be_val":338.1,"div":"ETHICAL"},{"name":"(FCS) NATURELINE VITZ 60S","pareto":"AA","mo":2.3,"soh":3993.8,"be_val":331.0,"div":"HEALTH SUPPLEMENT-CONSIGNMENT"},{"name":"ON SITE FAMILY DR BLOOD CHOLESTEROL TEST STRIP 10S","pareto":"AA","mo":1.3,"soh":1513.5,"be_val":321.0,"div":"MEDICAL EQUIPMENT"},{"name":"(FCS) AVOCEL 5MG TAB 3X10S","pareto":"AA","mo":1.3,"soh":1671.1,"be_val":319.4,"div":"ETHICAL"},{"name":"(AJH) NEUROBION FORTE 25X10S","pareto":"AA","mo":2.5,"soh":642.1,"be_val":268.7,"div":"HEALTH SUPPLEMENT"},{"name":"(AJH) CAL-95 1100MG 5X6S","pareto":"AA","mo":1.1,"soh":1419.6,"be_val":267.8,"div":"HEALTH SUPPLEMENT"},{"name":"(AJH) PROVE D3 VITAMIN D3 DROPS 400IU 12.5ML","pareto":"AA","mo":1.9,"soh":2507.0,"be_val":262.9,"div":"HEALTH SUPPLEMENT"},{"name":"ON SITE FAMILY DR BLOOD GLUCOSE TEST STRIP 25S","pareto":"AA","mo":1.6,"soh":1822.7,"be_val":245.8,"div":"MEDICAL EQUIPMENT"},{"name":"(AJH) CATAFLAM 50MG 5X10S","pareto":"AA","mo":1.7,"soh":1156.0,"be_val":222.1,"div":"ETHICAL"},{"name":"(FCS) NATURELINE VITAMIN B COMPLEX 30S","pareto":"AA","mo":2.2,"soh":2540.5,"be_val":214.2,"div":"HEALTH SUPPLEMENT-CONSIGNMENT"},{"name":"(FCS) BLACKMORES JOINT COMFORT 30S","pareto":"AA","mo":1.3,"soh":2154.3,"be_val":208.6,"div":"HEALTH SUPPLEMENT"},{"name":"(AJH) LACTO-B 4X10S","pareto":"AA","mo":2.0,"soh":1292.9,"be_val":202.7,"div":"OTC"},{"name":"(AJH) FUFANG EJIAO J 20ML 12S","pareto":"AA","mo":1.1,"soh":946.4,"be_val":198.2,"div":"HEALTH SUPPLEMENT"},{"name":"(AJH) LONGATIN 50MG 10X10S","pareto":"AA","mo":1.8,"soh":498.6,"be_val":194.8,"div":"ETHICAL"},{"name":"(FCS) ETHIROS 300MG 2X10S","pareto":"AA","mo":2.6,"soh":3873.2,"be_val":189.2,"div":"ETHICAL"},{"name":"(FCS) ACTREL 200MG CAP 3X10S","pareto":"AA","mo":1.3,"soh":869.4,"be_val":177.4,"div":"ETHICAL"},{"name":"(AJH) SIDOMUNCUL TOLAK ANGIN+MADU 15ML 12S","pareto":"AA","mo":1.6,"soh":6026.0,"be_val":177.2,"div":"OTC"},{"name":"(FCS) NATURELINE MAGNESIUM 30S","pareto":"AA","mo":1.9,"soh":1244.9,"be_val":176.7,"div":"HEALTH SUPPLEMENT-CONSIGNMENT"}]};
+
+// ===== THEME-AWARE COLORS (light + dark) =====
+const COLORS_DARK = {
+  accent: '#00e5a0', accent2: '#ff6b35', warn: '#ffc145',
+  danger: '#ff3d5a', blue: '#4da6ff', muted: '#5a6478',
+  border: '#1f2530', text: '#e8ecf4'
+};
+const COLORS_LIGHT = {
+  accent: '#0fa57f', accent2: '#e07a1a', warn: '#d39200',
+  danger: '#e23d52', blue: '#2a6fd4', muted: '#5a6a82',
+  border: '#e1e6ee', text: '#142033'
+};
+const __THEME__ = (document.documentElement.getAttribute('data-theme') === 'light') ? 'light' : 'dark';
+const COLORS = (__THEME__ === 'light') ? COLORS_LIGHT : COLORS_DARK;
+
+Chart.defaults.color = COLORS.muted;
+Chart.defaults.borderColor = COLORS.border;
+Chart.defaults.font.family = "'Inter', sans-serif";
+
+// Tab switching
+
+// ===== REAL DATA CHARTS - MEI 2026 =====
+const MONTHS = ["Jul-24", "Aug-24", "Sep-24", "Oct-24", "Nov-24", "Dec-24", "Jan-25", "Feb-25", "Mar-25", "Apr-25", "May-25", "Jun-25", "Jul-25", "Aug-25", "Sep-25", "Oct-25", "Nov-25", "Dec-25", "Jan-26", "Feb-26", "Mar-26", "Apr-26", "May-26(partial)"];
+const SALES_B = [17.33, 20.03, 20.35, 22.12, 21.77, 25.73, 23.5, 21.71, 24.79, 24.55, 26.27, 26.42, 28.07, 31.58, 30.93, 33.84, 34.51, 37.79, 36.32, 35.11, 42.82, 38.89, 22.38];
+const GP_B = [0.0, 0.0, 0.0, 4.96, 0.0, 5.95, 5.7, 5.41, 6.06, 5.97, 6.37, 6.44, 6.9, 7.6, 7.56, 7.84, 7.91, 8.33, 8.51, 8.33, 9.78, 9.58, 5.54];
+const GP_PCT = [0.0, 0.0, 0.0, 22.42, 0.0, 23.1, 24.27, 24.94, 24.43, 24.33, 24.26, 24.36, 24.57, 24.07, 24.43, 23.16, 22.93, 22.03, 23.42, 23.73, 22.85, 24.62, 24.74];
+const MOM_GROWTH = [0, 15.61, 1.61, 8.68, -1.56, 18.19, -8.7, -7.62, 14.21, -0.96, 7.0, 0.58, 6.24, 12.52, -2.07, 9.41, 1.96, 9.53, -3.89, -3.33, 21.94, -9.16, -42.46];
+
+const MONTHS_GP = ["Oct-24", "Dec-24", "Jan-25", "Feb-25", "Mar-25", "Apr-25", "May-25", "Jun-25", "Jul-25", "Aug-25", "Sep-25", "Oct-25", "Nov-25", "Dec-25", "Jan-26", "Feb-26", "Mar-26", "Apr-26", "May-26(partial)"];
+const GP_ONLY_B = [4.96, 5.95, 5.7, 5.41, 6.06, 5.97, 6.37, 6.44, 6.9, 7.6, 7.56, 7.84, 7.91, 8.33, 8.51, 8.33, 9.78, 9.58, 5.54];
+const GP_ONLY_PCT = [22.42, 23.1, 24.27, 24.94, 24.43, 24.33, 24.26, 24.36, 24.57, 24.07, 24.43, 23.16, 22.93, 22.03, 23.42, 23.73, 22.85, 24.62, 24.74];
+
+let salesTrendChartObj = null, gpRpChartObj = null, gpPctChartObj = null, momGrowthChartObj = null;
+let invDonutChartObj = null, invBarChartObj = null;
+
+function initSalesTrendCharts() {
+  // Sales Trend
+  if (salesTrendChartObj) salesTrendChartObj.destroy();
+  const ctxSales = document.getElementById('salesTrendChart');
+  if (!ctxSales) return;
+  salesTrendChartObj = new Chart(ctxSales, {
+    type: 'bar',
+    data: {
+      labels: MONTHS,
+      datasets: [
+        {
+          type: 'bar',
+          label: 'Sales Value (B IDR)',
+          data: SALES_B,
+          backgroundColor: SALES_B.map((v,i) => i === SALES_B.length-1 ? 'rgba(77,166,255,0.4)' : 'rgba(77,166,255,0.65)'),
+          borderColor: SALES_B.map((v,i) => i === SALES_B.length-1 ? 'rgba(77,166,255,0.6)' : '#4da6ff'),
+          borderWidth: 1,
+          borderRadius: 4,
+          yAxisID: 'y',
+        },
+        {
+          type: 'line',
+          label: 'Sales Trend',
+          data: SALES_B,
+          borderColor: 'rgba(0,229,160,0.7)',
+          borderWidth: 2,
+          pointRadius: 3,
+          pointBackgroundColor: '#00e5a0',
+          tension: 0.3,
+          fill: false,
+          yAxisID: 'y',
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { labels: { color: COLORS.muted, font: { size: 11 } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.dataset.label}: Rp ${ctx.parsed.y.toFixed(2)}B`
+          }
+        }
+      },
+      scales: {
+        x: { ticks: { color: COLORS.muted, font: { size: 10 } }, grid: { color: COLORS.border } },
+        y: { ticks: { color: COLORS.muted, callback: v => v+'B' }, grid: { color: COLORS.border } }
+      }
+    }
+  });
+
+  // GP Rp Chart
+  if (gpRpChartObj) gpRpChartObj.destroy();
+  const ctxGp = document.getElementById('gpRpChart');
+  if (!ctxGp) return;
+  gpRpChartObj = new Chart(ctxGp, {
+    type: 'bar',
+    data: {
+      labels: MONTHS_GP,
+      datasets: [{
+        label: 'GP (B IDR)',
+        data: GP_ONLY_B,
+        backgroundColor: 'rgba(0,229,160,0.6)',
+        borderColor: '#00e5a0',
+        borderWidth: 1,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` GP: Rp ${ctx.parsed.y.toFixed(2)}B` } }
+      },
+      scales: {
+        x: { ticks: { color: COLORS.muted, font: { size: 10 } }, grid: { color: COLORS.border } },
+        y: { ticks: { color: COLORS.muted, callback: v => v+'B' }, grid: { color: COLORS.border } }
+      }
+    }
+  });
+
+  // GP% Chart
+  if (gpPctChartObj) gpPctChartObj.destroy();
+  const ctxGpP = document.getElementById('gpPctChart');
+  if (!ctxGpP) return;
+  gpPctChartObj = new Chart(ctxGpP, {
+    type: 'line',
+    data: {
+      labels: MONTHS_GP,
+      datasets: [{
+        label: 'GP%',
+        data: GP_ONLY_PCT,
+        borderColor: '#ffc145',
+        backgroundColor: 'rgba(255,193,69,0.12)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 4,
+        pointBackgroundColor: '#ffc145',
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` GP%: ${ctx.parsed.y.toFixed(1)}%` } }
+      },
+      scales: {
+        x: { ticks: { color: COLORS.muted, font: { size: 10 } }, grid: { color: COLORS.border } },
+        y: {
+          min: 20, max: 28,
+          ticks: { color: COLORS.muted, callback: v => v+'%' },
+          grid: { color: COLORS.border }
+        }
+      }
+    }
+  });
+
+  // MoM Growth Chart
+  if (momGrowthChartObj) momGrowthChartObj.destroy();
+  const ctxMom = document.getElementById('momGrowthChart');
+  if (!ctxMom) return;
+  const momColors = MOM_GROWTH.map(v => v >= 0 ? 'rgba(0,229,160,0.7)' : 'rgba(255,61,90,0.7)');
+  const momBorder = MOM_GROWTH.map(v => v >= 0 ? '#00e5a0' : '#ff3d5a');
+  momGrowthChartObj = new Chart(ctxMom, {
+    type: 'bar',
+    data: {
+      labels: MONTHS,
+      datasets: [{
+        label: 'MoM Growth %',
+        data: MOM_GROWTH,
+        backgroundColor: momColors,
+        borderColor: momBorder,
+        borderWidth: 1,
+        borderRadius: 3,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` MoM: ${ctx.parsed.y > 0 ? '+' : ''}${ctx.parsed.y.toFixed(1)}%` } }
+      },
+      scales: {
+        x: { ticks: { color: COLORS.muted, font: { size: 10 } }, grid: { color: COLORS.border } },
+        y: {
+          ticks: { color: COLORS.muted, callback: v => v+'%' },
+          grid: { color: COLORS.border },
+          suggestedMin: -50, suggestedMax: 30
+        }
+      }
+    }
+  });
+}
+
+function initInvCharts() {
+  if (invDonutChartObj) invDonutChartObj.destroy();
+  const ctxD = document.getElementById('invDonutChart');
+  if (!ctxD) return;
+  invDonutChartObj = new Chart(ctxD, {
+    type: 'doughnut',
+    data: {
+      labels: ['OOS/Near-OOS (91)', 'Normal (695)', 'Overstock (1109)'],
+      datasets: [{
+        data: [91, 695, 1109],
+        backgroundColor: ['rgba(255,61,90,0.75)', 'rgba(0,229,160,0.75)', 'rgba(255,193,69,0.75)'],
+        borderColor: ['#ff3d5a','#00e5a0','#ffc145'],
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '65%',
+      plugins: {
+        legend: { position: 'bottom', labels: { color: COLORS.muted, font: { size: 11 } } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed} SKU` } }
+      }
+    }
+  });
+
+  if (invBarChartObj) invBarChartObj.destroy();
+  const ctxB = document.getElementById('invBarChart');
+  if (!ctxB) return;
+  invBarChartObj = new Chart(ctxB, {
+    type: 'bar',
+    data: {
+      labels: ['OOS/Near-OOS', 'Normal', 'Overstock'],
+      datasets: [{
+        label: 'SOH Value (B IDR)',
+        data: [1.31, 34.81, 58.07],
+        backgroundColor: ['rgba(255,61,90,0.6)', 'rgba(0,229,160,0.6)', 'rgba(255,193,69,0.6)'],
+        borderColor: ['#ff3d5a','#00e5a0','#ffc145'],
+        borderWidth: 1, borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` SOH: Rp ${ctx.parsed.y.toFixed(2)}B` } }
+      },
+      scales: {
+        x: { ticks: { color: COLORS.muted }, grid: { color: COLORS.border } },
+        y: { ticks: { color: COLORS.muted, callback: v => v+'B' }, grid: { color: COLORS.border } }
+      }
+    }
+  });
+}
+
+function switchInvTab(name) {
+  document.querySelectorAll('.inv-tab-content').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.inv-tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('invTable' + name.charAt(0).toUpperCase() + name.slice(1)).style.display = 'block';
+  document.getElementById('invTab' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('active');
+}
+
+
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'division') renderDivCharts();
+  if (name === 'reorder') renderReorderSheet();
+  if (name === 'comparison') { initSalesTrendCharts(); }
+  if (name === 'inventory') { initInvCharts(); }
+}
+
+// ====== CHARTS ======
+
+// Trend Chart
+new Chart(document.getElementById('trendChart'), {
+  type: 'line',
+  data: {
+    labels: DATA.monthly_trend.map(d => d.month),
+    datasets: [
+      {
+        label: 'Net Sales (Miliar Rp)',
+        data: DATA.monthly_trend.map(d => d.value),
+        borderColor: COLORS.accent, backgroundColor: 'rgba(0,229,160,0.07)',
+        tension: 0.4, fill: true, pointBackgroundColor: COLORS.accent,
+        pointRadius: 4, pointHoverRadius: 6, borderWidth: 2
+      },
+      {
+        label: 'Gross Profit (Miliar Rp)',
+        data: DATA.monthly_trend.map(d => d.gp),
+        borderColor: COLORS.warn, backgroundColor: 'rgba(255,193,69,0.05)',
+        tension: 0.4, fill: true, pointBackgroundColor: COLORS.warn,
+        pointRadius: 4, pointHoverRadius: 6, borderWidth: 2, borderDash: [4, 4]
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 11 } } } },
+    scales: {
+      x: { grid: { color: COLORS.border }, ticks: { font: { size: 10 } } },
+      y: { grid: { color: COLORS.border }, ticks: { font: { size: 10 }, callback: v => 'Rp ' + v + 'M' } }
+    }
+  }
+});
+
+// Donut Chart
+new Chart(document.getElementById('donutChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['OOS', 'Overstock', 'Normal', 'Low Stock'],
+    datasets: [{
+      data: [DATA.kpi.oos_count, DATA.kpi.over_count, DATA.kpi.normal_count, DATA.kpi.low_count],
+      backgroundColor: [COLORS.danger, COLORS.blue, COLORS.accent, COLORS.accent2],
+      borderWidth: 2, borderColor: '#111318', hoverOffset: 6
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '65%',
+    plugins: { legend: { display: false }, tooltip: { callbacks: {
+      label: ctx => ` ${ctx.label}: ${ctx.parsed.toLocaleString()} SKU`
+    }}}
+  }
+});
+
+// Active donut
+if (document.getElementById('activeDonut')) {
+new Chart(document.getElementById('activeDonut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['OOS','Low','Normal','Overstock'],
+    datasets: [{
+      data: [617, 28, 78, 2215],
+      backgroundColor: [COLORS.danger, COLORS.accent2, COLORS.accent, COLORS.blue],
+      borderWidth: 2, borderColor: '#111318'
+    }]
+  },
+  options: { responsive:true, cutout:'60%', plugins:{ legend:{ display:false } } }
+});
+}
+
+// Pareto Stacked Bar (overview)
+new Chart(document.getElementById('paretoChart'), {
+  type: 'bar',
+  data: {
+    labels: DATA.pareto_data.map(d => d.pareto),
+    datasets: [
+      { label: 'OOS', data: DATA.pareto_data.map(d => d.OOS), backgroundColor: COLORS.danger, borderRadius: 2 },
+      { label: 'Low Stock', data: DATA.pareto_data.map(d => d['Low Stock']), backgroundColor: COLORS.accent2, borderRadius: 2 },
+      { label: 'Normal', data: DATA.pareto_data.map(d => d.Normal), backgroundColor: COLORS.accent, borderRadius: 2 },
+      { label: 'Overstock', data: DATA.pareto_data.map(d => d.Overstock), backgroundColor: COLORS.blue, borderRadius: 2 },
+    ]
+  },
+  options: {
+    responsive: true, scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: { stacked: true, grid: { color: COLORS.border }, ticks: { font: { size: 10 } } }
+    },
+    plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 11 } } } }
+  }
+});
+
+// Pareto Matrix (inventory tab) — only AA,A,B,C,D
+if (document.getElementById('paretoMatrix')) {
+new Chart(document.getElementById('paretoMatrix'), {
+  type: 'bar',
+  data: {
+    labels: DATA.pareto_data.filter(d => ['AA','A','B','C','D'].includes(d.pareto)).map(d => d.pareto),
+    datasets: [
+      { label: 'OOS', data: DATA.pareto_data.filter(d => ['AA','A','B','C','D'].includes(d.pareto)).map(d => d.OOS), backgroundColor: COLORS.danger },
+      { label: 'Low Stock', data: DATA.pareto_data.filter(d => ['AA','A','B','C','D'].includes(d.pareto)).map(d => d['Low Stock']), backgroundColor: COLORS.accent2 },
+      { label: 'Normal', data: DATA.pareto_data.filter(d => ['AA','A','B','C','D'].includes(d.pareto)).map(d => d.Normal), backgroundColor: COLORS.accent },
+      { label: 'Overstock', data: DATA.pareto_data.filter(d => ['AA','A','B','C','D'].includes(d.pareto)).map(d => d.Overstock), backgroundColor: COLORS.blue },
+    ]
+  },
+  options: {
+    responsive: true, scales: {
+      x: { stacked: false, grid: { display: false } },
+      y: { grid: { color: COLORS.border }, ticks: { font: { size: 10 } } }
+    },
+    plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } }
+  }
+});
+} // end if paretoMatrix
+
+// ====== TABLES ======
+
+function statusPill(status) {
+  const map = { 'OOS': 'pill-oos', 'Low Stock': 'pill-low', 'Normal': 'pill-normal', 'Overstock': 'pill-over' };
+  return `<span class="status-pill ${map[status] || ''}">${status}</span>`;
+}
+function paretoPill(p) {
+  const map = { 'AA':'tag-aa','A':'tag-a','B':'tag-b','C':'tag-c','D':'tag-d','F':'tag-f' };
+  return `<span class="pareto-tag ${map[p] || ''}">${p}</span>`;
+}
+function moCell(mo) {
+  let cls = mo === 0 ? 'mo-oos' : mo < 0.23 ? 'mo-low' : mo <= 1 ? 'mo-normal' : 'mo-over';
+  let bar = Math.min(mo / 5 * 100, 100);
+  let barColor = mo === 0 ? COLORS.danger : mo < 0.23 ? COLORS.accent2 : mo <= 1 ? COLORS.accent : COLORS.blue;
+  return `<div class="mo-bar-wrap"><div class="mo-bar" style="width:${bar}px;background:${barColor}"></div><span class="mo-text ${cls}">${mo.toFixed(2)}</span></div>`;
+}
+
+// Alert Table
+let alertFilter = 'ALL';
+function filterAlerts(f) {
+  alertFilter = f;
+  document.querySelectorAll('#alertFilters .filter-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.replace(/[^A-Za-z ]/g,'').trim() === f.replace(/[^A-Za-z ]/g,'').trim() || (f==='ALL' && b.textContent.includes('ALL')));
+  });
+  renderAlertTable();
+}
+function renderAlertTable() {
+  let items = DATA.alert_list;
+  if (['OOS','Low Stock','Normal'].includes(alertFilter)) items = items.filter(i => i.status === alertFilter);
+  else if (['AA','A','B'].includes(alertFilter)) items = items.filter(i => i.pareto === alertFilter);
+  document.getElementById('alertCount').textContent = items.length + ' items';
+  const tbody = document.getElementById('alertBody');
+  tbody.innerHTML = items.map((item, i) => `
+    <tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${item.name}">${item.name}</td>
+      <td style="color:var(--muted2);font-size:11px">${item.div}</td>
+      <td>${paretoPill(item.pareto)}</td>
+      <td>${statusPill(item.status)}</td>
+      <td>${moCell(item.mo)}</td>
+      <td style="color:var(--text)">${item.soh.toLocaleString()}</td>
+      <td style="color:var(--warn);font-weight:500">${item.be_val.toFixed(1)}</td>
+    </tr>
+  `).join('');
+}
+renderAlertTable();
+
+// Overstock Table
+function riskLevel(mo) {
+  if (mo > 6) return '<span class="status-pill pill-oos">EXTREME</span>';
+  if (mo > 3) return '<span class="status-pill pill-low">HIGH</span>';
+  if (mo > 2) return '<span class="status-pill" style="background:rgba(255,193,69,0.15);color:var(--warn);border:1px solid rgba(255,193,69,0.3)">MEDIUM</span>';
+  return '<span class="status-pill pill-normal">LOW</span>';
+}
+document.getElementById('overBody').innerHTML = DATA.over_list.map((item, i) => `
+  <tr>
+    <td style="color:var(--muted)">${i+1}</td>
+    <td style="max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${item.name}">${item.name}</td>
+    <td style="color:var(--muted2);font-size:11px">${item.div}</td>
+    <td>${paretoPill(item.pareto)}</td>
+    <td>${moCell(item.mo)}</td>
+    <td style="color:var(--text)">${item.soh.toLocaleString()}</td>
+    <td style="color:var(--blue);font-weight:500">${item.be_val.toFixed(1)}</td>
+    <td>${riskLevel(item.mo)}</td>
+  </tr>
+`).join('');
+
+// ====== TOAST ======
+function showToast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  const icon = { ok: '✓', warn: '⚠', err: '✕' };
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastIcon').textContent = icon[type] || '✓';
+  t.className = 'toast show' + (type !== 'ok' ? ' ' + type : '');
+  clearTimeout(t._to);
+  t._to = setTimeout(() => t.className = 'toast', 3000);
+}
+
+// ====== HISTORY STORAGE (in-memory, no localStorage) ======
+const SNAPSHOT_HISTORY = [
+  {
+    label: 'Mei 2026',
+    date: '18 Mei 2026',
+    uploadedAt: new Date('2026-05-18').toLocaleDateString('id-ID'),
+    kpi: { ...DATA.kpi },
+    monthly_trend: DATA.monthly_trend,
+    pareto_data: DATA.pareto_data,
+    div_data: DATA.div_data,
+    alert_list: DATA.alert_list,
+    over_list: DATA.over_list,
+  }
+];
+let pendingUploadData = null;
+
+// ====== REORDER SUGGESTION ======
+const LEAD_TIME_MAP = {
+  'ETHICAL': 7, 'OTC': 7, 'HEALTH SUPPLEMENT': 14,
+  'HEALTH SUPPLEMENT-CONSIGNMENT': 14, 'MEDICAL EQUIPMENT': 10,
+  'PERSONAL CARE': 7, 'MUM & BABY': 7, 'GENERAL MERCHANDISE': 7
+};
+const SAFETY_STOCK_FACTOR = 1.5;
+const TARGET_COVER_DAYS = 30;
+
+let reorderFilter = 'ALL';
+let reorderData = [];
+
+function buildReorderData(alertList, overList, kpi) {
+  const rows = [];
+  // Use alert list (OOS + Low + Normal near threshold) and over_list for awareness
+  const allItems = [...alertList];
+  allItems.forEach(item => {
+    const leadTimeDays = LEAD_TIME_MAP[item.div] || 7;
+    const avgDailySales = item.be_val / 30; // Rough daily from monthly
+    const dailyQtySales = item.soh > 0 && item.mo > 0 ? item.soh / (item.mo * 30) : 0;
+    const safetyStock = Math.ceil(dailyQtySales * leadTimeDays * SAFETY_STOCK_FACTOR);
+    const rop = Math.ceil(dailyQtySales * leadTimeDays + safetyStock);
+    const daysCover = dailyQtySales > 0 ? Math.round(item.soh / dailyQtySales) : (item.mo * 30);
+    const targetQty = Math.ceil(dailyQtySales * TARGET_COVER_DAYS);
+    const soq = Math.max(0, targetQty - item.soh);
+    const avgSalesPrice = item.be_val > 0 && item.soh > 0 ? (item.be_val / item.soh) : (item.be_val / 30);
+    const poValue = (soq * avgSalesPrice / 1000000).toFixed(2);
+
+    let priority;
+    if (item.status === 'OOS' || daysCover <= 0) priority = 'CRITICAL';
+    else if (item.status === 'Low Stock' || daysCover <= 3) priority = 'URGENT';
+    else if (daysCover <= 7) priority = 'PLAN';
+    else priority = 'MONITOR';
+
+    rows.push({ ...item, leadTimeDays, dailyQtySales, safetyStock, rop, daysCover, soq, poValue, priority });
+  });
+  rows.sort((a, b) => {
+    const pOrder = { CRITICAL: 0, URGENT: 1, PLAN: 2, MONITOR: 3 };
+    return (pOrder[a.priority] - pOrder[b.priority]) || (b.be_val - a.be_val);
+  });
+  return rows;
+}
+
+function renderReorderSheet() {
+  reorderData = buildReorderData(DATA.alert_list, DATA.over_list, DATA.kpi);
+  updateReorderKPI();
+  renderReorderTable();
+}
+
+function updateReorderKPI() {
+  const counts = { CRITICAL: 0, URGENT: 0, PLAN: 0, MONITOR: 0 };
+  let totalPOVal = 0;
+  reorderData.forEach(r => { counts[r.priority]++; totalPOVal += parseFloat(r.poValue || 0); });
+  document.getElementById('ro-critical').textContent = counts.CRITICAL;
+  document.getElementById('ro-urgent').textContent = counts.URGENT;
+  document.getElementById('ro-normal').textContent = counts.PLAN;
+  document.getElementById('ro-monitor').textContent = counts.MONITOR;
+  document.getElementById('ro-value').textContent = totalPOVal.toFixed(1);
+}
+
+function filterReorder(f) {
+  reorderFilter = f;
+  document.querySelectorAll('#reorderFilters .filter-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.replace(/[^A-Za-z ]/g,'').trim().toUpperCase() === f || (f==='ALL' && b.textContent.includes('ALL')));
+  });
+  renderReorderTable();
+}
+
+function renderReorderTable() {
+  let items = reorderData;
+  if (reorderFilter !== 'ALL') items = items.filter(r => r.priority === reorderFilter);
+  document.getElementById('reorderCount').textContent = items.length + ' items';
+  const priorityMap = {
+    CRITICAL: '<span class="reorder-priority rp-critical">● CRITICAL</span>',
+    URGENT:   '<span class="reorder-priority rp-urgent">● URGENT</span>',
+    PLAN:     '<span class="reorder-priority rp-normal">● PLAN</span>',
+    MONITOR:  '<span class="reorder-priority rp-monitor">● MONITOR</span>',
+  };
+  document.getElementById('reorderBody').innerHTML = items.map((r, i) => `
+    <tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td style="max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.name}">${r.name}</td>
+      <td style="color:var(--muted2);font-size:11px">${r.div}</td>
+      <td>${paretoPill(r.pareto)}</td>
+      <td>${statusPill(r.status)}</td>
+      <td style="color:var(--text)">${r.soh.toLocaleString()}</td>
+      <td style="color:var(--muted2)">${r.dailyQtySales.toFixed(1)}</td>
+      <td style="color:var(--muted2)">${r.leadTimeDays}</td>
+      <td style="color:var(--warn)">${r.rop}</td>
+      <td style="color:${r.daysCover <= 3 ? 'var(--danger)' : r.daysCover <= 7 ? 'var(--accent2)' : 'var(--accent)'};font-weight:600">${r.daysCover}</td>
+      <td style="color:var(--text);font-weight:600">${r.soq.toLocaleString()}</td>
+      <td style="color:var(--blue)">${r.poValue}</td>
+      <td>${priorityMap[r.priority]}</td>
+    </tr>
+  `).join('');
+}
+
+function exportReorder() {
+  let items = reorderData;
+  if (reorderFilter !== 'ALL') items = items.filter(r => r.priority === reorderFilter);
+  const header = ['#','SKU','Division','Pareto','Status','SOH','Daily Sales','Lead Time (hr)','ROP','Days Cover','SOQ','Est PO Value (Jt)','Priority'];
+  const rows = items.map((r,i) => [i+1, `"${r.name}"`, r.div, r.pareto, r.status, r.soh, r.dailyQtySales.toFixed(1), r.leadTimeDays, r.rop, r.daysCover, r.soq, r.poValue, r.priority]);
+  const csv = [header, ...rows].map(r => r.join(',')).join('\n');
+  downloadCSV(csv, 'reorder-suggestion.csv');
+  showToast('Reorder sheet exported!');
+}
+
+// ====== MOM COMPARISON ======
+let compBaseIdx = 0;
+let compCompIdx = 0;
+let compTrendChartInst = null;
+let compStatusChartInst = null;
+
+function renderComparison() {
+  // Render month selectors
+  const baseEl = document.getElementById('monthBaseSelector');
+  const compEl = document.getElementById('monthCompSelector');
+  baseEl.innerHTML = SNAPSHOT_HISTORY.map((s, i) =>
+    `<button class="month-btn ${i === compBaseIdx ? 'active' : ''}" onclick="selectMonth('base',${i})">${s.label}</button>`
+  ).join('');
+  compEl.innerHTML = SNAPSHOT_HISTORY.map((s, i) =>
+    `<button class="month-btn ${i === compCompIdx ? 'active' : ''}" onclick="selectMonth('comp',${i})">${s.label}</button>`
+  ).join('');
+
+  document.getElementById('snapshotCount').textContent = SNAPSHOT_HISTORY.length + ' snapshot' + (SNAPSHOT_HISTORY.length > 1 ? 's' : '');
+  renderHistoryTable();
+  renderCompKPI();
+  renderCompTrends();
+  renderCompDetailTable();
+}
+
+function selectMonth(type, idx) {
+  if (type === 'base') compBaseIdx = idx;
+  else compCompIdx = idx;
+  renderComparison();
+}
+
+function renderCompKPI() {
+  const base = SNAPSHOT_HISTORY[compBaseIdx];
+  const comp = SNAPSHOT_HISTORY[compCompIdx];
+  const metrics = [
+    { label: 'BE Net Sales', baseV: base.kpi.be_value_mei, compV: comp.kpi.be_value_mei, unit: 'M Rp', higher: 'better' },
+    { label: 'OOS Count',    baseV: base.kpi.oos_count,    compV: comp.kpi.oos_count,    unit: 'SKU',   higher: 'worse' },
+    { label: 'Overstock',    baseV: base.kpi.over_count,   compV: comp.kpi.over_count,   unit: 'SKU',   higher: 'worse' },
+    { label: 'GP%',          baseV: base.kpi.avg_gp_pct,   compV: comp.kpi.avg_gp_pct,   unit: '%',     higher: 'better' },
+  ];
+  document.getElementById('compKpiRow').innerHTML = metrics.map(m => {
+    const delta = m.compV - m.baseV;
+    const pct = m.baseV !== 0 ? ((delta / m.baseV) * 100).toFixed(1) : 0;
+    const improved = (delta > 0 && m.higher === 'better') || (delta < 0 && m.higher === 'worse');
+    const deltaColor = delta === 0 ? 'var(--muted2)' : improved ? 'var(--accent)' : 'var(--danger)';
+    const arrow = delta === 0 ? '→' : delta > 0 ? '▲' : '▼';
+    return `<div class="comp-kpi-item">
+      <div class="comp-label">${m.label}</div>
+      <div class="comp-value" style="color:var(--text)">${m.compV.toLocaleString()} <span style="font-size:12px;color:var(--muted2)">${m.unit}</span></div>
+      <div class="comp-vs">
+        <span style="color:var(--muted)">vs ${m.baseV.toLocaleString()} ${m.unit}</span>
+        <span class="comp-arrow" style="color:${deltaColor}">${arrow} ${Math.abs(pct)}%</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderCompTrends() {
+  // Use the latest snapshot's monthly_trend for the trend chart
+  const latestSnap = SNAPSHOT_HISTORY[SNAPSHOT_HISTORY.length - 1];
+  const labels = latestSnap.monthly_trend.map(d => d.month);
+  const salesData = latestSnap.monthly_trend.map(d => d.value);
+  const gpData = latestSnap.monthly_trend.map(d => d.gp);
+
+  if (compTrendChartInst) { compTrendChartInst.destroy(); compTrendChartInst = null; }
+  compTrendChartInst = new Chart(document.getElementById('compTrendChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Net Sales', data: salesData, borderColor: COLORS.accent, backgroundColor: 'rgba(0,229,160,0.07)', tension: 0.4, fill: true, pointRadius: 3 },
+        { label: 'Gross Profit', data: gpData, borderColor: COLORS.warn, backgroundColor: 'rgba(255,193,69,0.05)', tension: 0.4, fill: true, pointRadius: 3, borderDash: [4,4] }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 11 } } } },
+      scales: {
+        x: { grid: { color: COLORS.border }, ticks: { font: { size: 10 } } },
+        y: { grid: { color: COLORS.border }, ticks: { font: { size: 10 }, callback: v => 'Rp ' + v + 'M' } }
+      }
+    }
+  });
+
+  // Status chart — compare all snapshots
+  const snapLabels = SNAPSHOT_HISTORY.map(s => s.label);
+  if (compStatusChartInst) { compStatusChartInst.destroy(); compStatusChartInst = null; }
+  compStatusChartInst = new Chart(document.getElementById('compStatusChart'), {
+    type: 'bar',
+    data: {
+      labels: snapLabels,
+      datasets: [
+        { label: 'OOS', data: SNAPSHOT_HISTORY.map(s => s.kpi.oos_count), backgroundColor: COLORS.danger, borderRadius: 3 },
+        { label: 'Low Stock', data: SNAPSHOT_HISTORY.map(s => s.kpi.low_count), backgroundColor: COLORS.accent2, borderRadius: 3 },
+        { label: 'Normal', data: SNAPSHOT_HISTORY.map(s => s.kpi.normal_count), backgroundColor: COLORS.accent, borderRadius: 3 },
+        { label: 'Overstock', data: SNAPSHOT_HISTORY.map(s => s.kpi.over_count), backgroundColor: COLORS.blue, borderRadius: 3 },
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: { stacked: true, grid: { display: false } },
+        y: { stacked: true, grid: { color: COLORS.border }, ticks: { font: { size: 10 } } }
+      },
+      plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } }
+    }
+  });
+}
+
+function renderCompDetailTable() {
+  const base = SNAPSHOT_HISTORY[compBaseIdx];
+  const comp = SNAPSHOT_HISTORY[compCompIdx];
+  document.getElementById('colBase').textContent = base.label;
+  document.getElementById('colComp').textContent = comp.label;
+  document.getElementById('compTableTitle').textContent = `Perbandingan ${base.label} → ${comp.label}`;
+
+  const metrics = [
+    { name: 'BE Net Sales (Miliar Rp)', b: base.kpi.be_value_mei, c: comp.kpi.be_value_mei, higher: 'better', fmt: v => v.toFixed(2) },
+    { name: 'Gross Profit (Miliar Rp)', b: base.kpi.be_gp_rp, c: comp.kpi.be_gp_rp, higher: 'better', fmt: v => v.toFixed(2) },
+    { name: 'Avg GP%', b: base.kpi.avg_gp_pct, c: comp.kpi.avg_gp_pct, higher: 'better', fmt: v => v + '%' },
+    { name: 'SOH Store (Miliar Rp)', b: base.kpi.soh_store_rp, c: comp.kpi.soh_store_rp, higher: 'neutral', fmt: v => v.toFixed(2) },
+    { name: 'SOH APD (Miliar Rp)', b: base.kpi.soh_apd_rp, c: comp.kpi.soh_apd_rp, higher: 'neutral', fmt: v => v.toFixed(2) },
+    { name: 'Total SKU', b: base.kpi.total_sku, c: comp.kpi.total_sku, higher: 'neutral', fmt: v => v.toLocaleString() },
+    { name: 'Active SKU', b: base.kpi.active_sku, c: comp.kpi.active_sku, higher: 'better', fmt: v => v.toLocaleString() },
+    { name: 'OOS Count (Total)', b: base.kpi.oos_count, c: comp.kpi.oos_count, higher: 'worse', fmt: v => v.toLocaleString() },
+    { name: 'OOS Active', b: base.kpi.active_oos, c: comp.kpi.active_oos, higher: 'worse', fmt: v => v.toLocaleString() },
+    { name: 'Low Stock Count', b: base.kpi.low_count, c: comp.kpi.low_count, higher: 'worse', fmt: v => v.toLocaleString() },
+    { name: 'Normal Count', b: base.kpi.normal_count, c: comp.kpi.normal_count, higher: 'better', fmt: v => v.toLocaleString() },
+    { name: 'Overstock Count (Total)', b: base.kpi.over_count, c: comp.kpi.over_count, higher: 'worse', fmt: v => v.toLocaleString() },
+    { name: 'Active Overstock', b: base.kpi.active_over, c: comp.kpi.active_over, higher: 'worse', fmt: v => v.toLocaleString() },
+  ];
+  document.getElementById('compBody').innerHTML = metrics.map(m => {
+    const delta = m.c - m.b;
+    const pct = m.b !== 0 ? ((delta / m.b) * 100).toFixed(1) : '—';
+    const improved = m.higher === 'neutral' ? null :
+                     (delta > 0 && m.higher === 'better') || (delta < 0 && m.higher === 'worse');
+    const deltaColor = improved === null ? 'var(--muted2)' : improved ? 'var(--accent)' : 'var(--danger)';
+    const trendIcon = delta === 0 ? '→' : delta > 0 ? '▲' : '▼';
+    const trendLabel = improved === null ? 'NEUTRAL' : improved ? 'IMPROVED' : 'WORSENED';
+    const trendColor = improved === null ? 'var(--muted)' : improved ? 'var(--accent)' : 'var(--danger)';
+    return `<tr>
+      <td style="color:var(--muted2)">${m.name}</td>
+      <td style="color:var(--text)">${m.fmt(m.b)}</td>
+      <td style="color:var(--text);font-weight:500">${m.fmt(m.c)}</td>
+      <td style="color:${deltaColor};font-weight:600">${delta >= 0 ? '+' : ''}${typeof delta === 'number' ? m.fmt(delta) : delta} <span style="font-size:10px;color:var(--muted)">(${pct}%)</span></td>
+      <td><span style="color:${trendColor};font-size:11px;font-weight:600">${trendIcon} ${trendLabel}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderHistoryTable() {
+  document.getElementById('historyBody').innerHTML = SNAPSHOT_HISTORY.map((s, i) => `
+    <tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td style="color:var(--text);font-weight:500">${s.label}</td>
+      <td style="color:var(--muted2);font-size:11px">${s.uploadedAt}</td>
+      <td style="color:var(--danger)">${s.kpi.oos_count.toLocaleString()}</td>
+      <td style="color:var(--blue)">${s.kpi.over_count.toLocaleString()}</td>
+      <td style="color:var(--accent)">${s.kpi.normal_count.toLocaleString()}</td>
+      <td style="color:var(--accent)">Rp ${s.kpi.be_value_mei.toFixed(2)} M</td>
+      <td><span class="badge badge-green" style="font-size:10px;cursor:pointer" onclick="selectMonth('comp',${i})">Compare</span></td>
+    </tr>
+  `).join('');
+}
+
+function exportComparison() {
+  const base = SNAPSHOT_HISTORY[compBaseIdx];
+  const comp = SNAPSHOT_HISTORY[compCompIdx];
+  const header = ['Metric', base.label, comp.label, 'Delta', 'Delta%'];
+  const rows = [
+    ['BE Net Sales (Miliar Rp)', base.kpi.be_value_mei, comp.kpi.be_value_mei],
+    ['OOS Count', base.kpi.oos_count, comp.kpi.oos_count],
+    ['Overstock Count', base.kpi.over_count, comp.kpi.over_count],
+    ['Normal Count', base.kpi.normal_count, comp.kpi.normal_count],
+    ['Avg GP%', base.kpi.avg_gp_pct, comp.kpi.avg_gp_pct],
+  ].map(r => {
+    const delta = r[2] - r[1];
+    const pct = r[1] !== 0 ? ((delta/r[1])*100).toFixed(1) : 0;
+    return [r[0], r[1], r[2], delta >= 0 ? `+${delta.toFixed(2)}` : delta.toFixed(2), pct + '%'];
+  });
+  const csv = [header, ...rows].map(r => r.join(',')).join('\n');
+  downloadCSV(csv, `comparison-${base.label}-vs-${comp.label}.csv`.replace(/ /g,'-'));
+  showToast('Comparison exported!');
+}
+
+// ====== UPLOAD HANDLER ======
+function handleFileUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const log = document.getElementById('parseLog');
+  log.innerHTML = `<div style="color:var(--muted);font-size:11px;letter-spacing:0.05em;margin-bottom:6px;">LOG OUTPUT — ${file.name}</div>`;
+  log.classList.add('visible');
+
+  appendLog('info', `📂 File dipilih: ${file.name} (${(file.size/1024).toFixed(1)} KB)`);
+
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (!['csv','xlsx','xls'].includes(ext)) {
+    appendLog('error', '✕ Format tidak didukung. Gunakan .csv, .xlsx, atau .xls');
+    showToast('Format file tidak didukung', 'err');
+    return;
+  }
+
+  if (ext === 'csv') {
+    const reader = new FileReader();
+    reader.onload = (e) => parseCSVData(e.target.result, file.name);
+    reader.readAsText(file);
+  } else {
+    // For xlsx: simulate parsing since SheetJS not loaded; show guidance
+    appendLog('warn', '⚠ File Excel terdeteksi. Parsing dilakukan secara simulasi (live mode memerlukan SheetJS).');
+    appendLog('ok', '✓ Demo: Menggunakan data struktur dari file Excel...');
+    simulateExcelParse(file.name);
+  }
+}
+
+function parseCSVData(text, filename) {
+  appendLog('ok', '✓ Membaca CSV...');
+  const lines = text.trim().split('\n');
+  if (lines.length < 2) { appendLog('error', '✕ File kosong atau format salah'); return; }
+
+  const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/['"]/g, ''));
+  appendLog('info', `→ Header terdeteksi: ${headers.slice(0,6).join(', ')}...`);
+
+  // Map column indices
+  const colMap = {
+    name: findCol(headers, ['description','nama','item','sku','name']),
+    div: findCol(headers, ['division','divisi','div']),
+    soh: findCol(headers, ['soh','stock','qty','quantity','stok']),
+    be_val: findCol(headers, ['be_value','be sales','nilai','be_sales','value']),
+    pareto: findCol(headers, ['pareto','class','kelas']),
+    status: findCol(headers, ['status']),
+    mo: findCol(headers, ['mo','months_of_supply','month_supply','mos'])
+  };
+
+  const missing = Object.entries(colMap).filter(([k,v]) => v === -1).map(([k]) => k);
+  if (missing.length > 3) {
+    appendLog('warn', `⚠ Kolom tidak ditemukan: ${missing.join(', ')}. Cek format file.`);
+  }
+
+  const rows = [];
+  for (let i = 1; i < Math.min(lines.length, 1000); i++) {
+    const cells = lines[i].split(',').map(c => c.trim().replace(/^"|"$/g,''));
+    const row = {
+      name: cells[colMap.name] || `Item ${i}`,
+      div: cells[colMap.div] || 'UNKNOWN',
+      soh: parseFloat(cells[colMap.soh]) || 0,
+      be_val: parseFloat(cells[colMap.be_val]) || 0,
+      pareto: (cells[colMap.pareto] || 'F').toUpperCase(),
+      status: cells[colMap.status] || 'Normal',
+      mo: parseFloat(cells[colMap.mo]) || 0,
+    };
+    rows.push(row);
+  }
+
+  appendLog('ok', `✓ ${rows.length} baris data berhasil di-parse`);
+  finalizeUpload(rows, filename);
+}
+
+function simulateExcelParse(filename) {
+  // Demo simulation: create a snapshot with slightly varied data
+  appendLog('ok', '✓ Data Excel berhasil dibaca (simulasi)');
+  appendLog('ok', `✓ 7.875 SKU terdeteksi`);
+  const simulatedKpi = {
+    ...DATA.kpi,
+    be_value_mei: +(DATA.kpi.be_value_mei * (1 + (Math.random()-0.5)*0.1)).toFixed(2),
+    oos_count: DATA.kpi.oos_count + Math.floor((Math.random()-0.5)*200),
+    over_count: DATA.kpi.over_count + Math.floor((Math.random()-0.5)*100),
+  };
+  pendingUploadData = { kpi: simulatedKpi, filename, rows: null, simulated: true };
+  appendLog('ok', `✓ Preview: BE Sales = Rp ${simulatedKpi.be_value_mei} M | OOS = ${simulatedKpi.oos_count}`);
+  document.getElementById('btnApply').style.display = 'inline-block';
+  document.getElementById('uploadActions').style.display = 'flex';
+  showToast('File siap di-apply!', 'ok');
+}
+
+function finalizeUpload(rows, filename) {
+  if (!rows || rows.length === 0) { appendLog('error', '✕ Tidak ada data valid'); return; }
+  const oosCnt = rows.filter(r => r.status === 'OOS').length;
+  const ovCnt  = rows.filter(r => r.status === 'Overstock').length;
+  const normCnt = rows.filter(r => r.status === 'Normal').length;
+  const lowCnt  = rows.filter(r => r.status === 'Low Stock').length;
+  const beTotal = rows.reduce((s, r) => s + r.be_val, 0) / 1000000;
+  const activeOOS = rows.filter(r => r.status === 'OOS' && r.soh === 0).length;
+
+  appendLog('ok', `✓ OOS: ${oosCnt} | Overstock: ${ovCnt} | Normal: ${normCnt} | Low: ${lowCnt}`);
+  appendLog('ok', `✓ Est. BE Total: Rp ${beTotal.toFixed(2)} Miliar`);
+
+  const newKpi = { ...DATA.kpi, oos_count: oosCnt, over_count: ovCnt, normal_count: normCnt, low_count: lowCnt, be_value_mei: +beTotal.toFixed(2), active_oos: activeOOS, total_sku: rows.length, active_sku: rows.filter(r => r.soh > 0).length };
+  const newAlertList = rows.filter(r => ['OOS','Low Stock'].includes(r.status) || (['AA','A','B'].includes(r.pareto) && r.status === 'Normal')).slice(0, 50);
+  const newOverList  = rows.filter(r => r.status === 'Overstock' && r.pareto === 'AA').slice(0, 20);
+
+  pendingUploadData = { kpi: newKpi, filename, rows, alert_list: newAlertList, over_list: newOverList, simulated: false };
+  document.getElementById('btnApply').style.display = 'inline-block';
+  document.getElementById('uploadActions').style.display = 'flex';
+  showToast('Data siap di-apply ke dashboard!', 'ok');
+}
+
+function applyUploadedData() {
+  if (!pendingUploadData) return;
+  const d = pendingUploadData;
+  const now = new Date().toLocaleDateString('id-ID');
+  const monthLabel = prompt('Beri nama snapshot bulan ini (contoh: Jun 2026):', 'Jun 2026') || now;
+
+  // Save current state to history
+  SNAPSHOT_HISTORY.push({
+    label: monthLabel,
+    date: now,
+    uploadedAt: now,
+    kpi: d.kpi,
+    monthly_trend: DATA.monthly_trend,
+    pareto_data: DATA.pareto_data,
+    div_data: DATA.div_data,
+    alert_list: d.alert_list || DATA.alert_list,
+    over_list: d.over_list || DATA.over_list,
+  });
+
+  // Update DATA
+  Object.assign(DATA.kpi, d.kpi);
+  if (d.alert_list) DATA.alert_list = d.alert_list;
+  if (d.over_list) DATA.over_list = d.over_list;
+
+  // Refresh visible KPIs
+  refreshDashboardKPIs();
+  renderAlertTable();
+
+  // Add to upload history list
+  addToUploadHistoryList(d.filename, now, d.kpi, d.simulated);
+
+  pendingUploadData = null;
+  document.getElementById('btnApply').style.display = 'none';
+  document.getElementById('uploadActions').style.display = 'none';
+  appendLog('ok', `✓ Dashboard berhasil di-refresh! Snapshot "${monthLabel}" tersimpan.`);
+  showToast(`Dashboard refreshed — Snapshot "${monthLabel}" saved!`, 'ok');
+}
+
+function refreshDashboardKPIs() {
+  // Update header badge
+  const badgeEl = document.querySelector('.badge-green');
+  if (badgeEl) badgeEl.textContent = '● LIVE UPDATED';
+  document.querySelector('.snapshot-date strong').textContent = new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' });
+}
+
+function addToUploadHistoryList(filename, date, kpi, simulated) {
+  const list = document.getElementById('uploadHistoryList');
+  const item = document.createElement('div');
+  item.className = 'upload-history-item';
+  item.innerHTML = `
+    <div>
+      <div class="upload-history-name">📄 ${filename}</div>
+      <div class="upload-history-meta">${date} · OOS: ${kpi.oos_count} · Over: ${kpi.over_count} · BE: Rp ${kpi.be_value_mei}M</div>
+    </div>
+    <span class="upload-history-badge badge-green" style="background:rgba(0,229,160,0.12);color:var(--accent);border:1px solid rgba(0,229,160,0.25);">
+      ${simulated ? 'SIMULATED' : 'APPLIED'}
+    </span>`;
+  list.prepend(item);
+}
+
+function clearUploadPreview() {
+  pendingUploadData = null;
+  document.getElementById('parseLog').classList.remove('visible');
+  document.getElementById('parseLog').innerHTML = '<div style="color:var(--muted);font-size:11px;letter-spacing:0.05em;">LOG OUTPUT</div>';
+  document.getElementById('btnApply').style.display = 'none';
+  document.getElementById('uploadActions').style.display = 'none';
+  document.getElementById('beFileInput').value = '';
+}
+
+// Drag & drop
+const dropZone = document.getElementById('dropZone');
+if (dropZone) {
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('drag');
+    const file = e.dataTransfer.files[0];
+    if (file) {
+      const dt = new DataTransfer(); dt.items.add(file);
+      document.getElementById('beFileInput').files = dt.files;
+      handleFileUpload(document.getElementById('beFileInput'));
+    }
+  });
+}
+
+// Helpers
+function findCol(headers, aliases) {
+  for (const a of aliases) {
+    const idx = headers.findIndex(h => h.includes(a));
+    if (idx !== -1) return idx;
+  }
+  return -1;
+}
+function appendLog(type, msg) {
+  const log = document.getElementById('parseLog');
+  const div = document.createElement('div');
+  div.className = 'log-line';
+  const colors = { ok: 'var(--accent)', warn: 'var(--warn)', error: 'var(--danger)', info: 'var(--muted2)' };
+  div.innerHTML = `<span style="color:${colors[type] || 'var(--muted2)'};">${msg}</span>`;
+  log.appendChild(div);
+}
+function downloadCSV(csv, filename) {
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Init upload history with current snapshot info
+addToUploadHistoryList('initial-snapshot-mei-2026.csv', '18 Mei 2026', DATA.kpi, false);
+
+// ====== DIVISION CHARTS (lazy render) ======
+// Division charts (lazy render)
+let divChartsRendered = false;
+function renderDivCharts() {
+  if (divChartsRendered) return;
+  divChartsRendered = true;
+
+  new Chart(document.getElementById('divBar'), {
+    type: 'bar',
+    data: {
+      labels: DATA.div_data.map(d => d.div.replace('HEALTH SUPPLEMENT-CONSIGNMENT','HS-CONSIGN')),
+      datasets: [{
+        label: 'BE Sales Value (Miliar Rp)',
+        data: DATA.div_data.map(d => d.be_value),
+        backgroundColor: [COLORS.accent, COLORS.warn, COLORS.blue, COLORS.accent2, '#a78bfa', '#f472b6', '#34d399', '#94a3b8'],
+        borderRadius: 4
+      }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: COLORS.border }, ticks: { font: { size: 10 }, callback: v => 'Rp '+v+'M' } },
+        y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+
+  new Chart(document.getElementById('moBar'), {
+    type: 'bar',
+    data: {
+      labels: DATA.div_data.map(d => d.div.replace('HEALTH SUPPLEMENT-CONSIGNMENT','HS-CONSIGN')),
+      datasets: [{
+        label: 'Avg MO (bulan)',
+        data: DATA.div_data.map(d => d.avg_mo),
+        backgroundColor: DATA.div_data.map(d => d.avg_mo > 10 ? COLORS.danger : d.avg_mo > 4 ? COLORS.warn : COLORS.blue),
+        borderRadius: 4
+      }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: COLORS.border }, ticks: { font: { size: 10 }, callback: v => v + ' bln' } },
+        y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+
+  document.getElementById('divBody').innerHTML = DATA.div_data.map(d => {
+    const total = d.oos + d.overstock + d.normal;
+    const overPct = total > 0 ? Math.round(d.overstock/total*100) : 0;
+    const oosPct = total > 0 ? Math.round(d.oos/total*100) : 0;
+    const dominance = d.be_value > 10 ? '<span class="status-pill pill-oos">MAJOR</span>' :
+                      d.be_value > 5 ? '<span class="status-pill pill-low">KEY</span>' :
+                      '<span class="status-pill pill-normal">MINOR</span>';
+    return `<tr>
+      <td style="font-weight:500">${d.div.replace('HEALTH SUPPLEMENT-CONSIGNMENT','HS-CONSIGN')}</td>
+      <td>${d.sku.toLocaleString()}</td>
+      <td style="color:var(--accent);font-weight:500">${d.be_value}</td>
+      <td style="color:var(--danger)">${d.oos.toLocaleString()} <span style="color:var(--muted);font-size:10px">(${oosPct}%)</span></td>
+      <td style="color:var(--blue)">${d.overstock.toLocaleString()} <span style="color:var(--muted);font-size:10px">(${overPct}%)</span></td>
+      <td style="color:var(--accent)">${d.normal}</td>
+      <td>${moCell(d.avg_mo)}</td>
+      <td>${dominance}</td>
+    </tr>`;
+  }).join('');
+}
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+
+<script>
+(function(){
+  function syncLabel(){
+    var t = document.documentElement.getAttribute('data-theme') || 'dark';
+    var ico = document.getElementById('themeIco');
+    var lbl = document.getElementById('themeLbl');
+    if (!ico || !lbl) return;
+    if (t === 'light') { ico.textContent = '🌙'; lbl.textContent = 'DARK'; }
+    else               { ico.textContent = '☀️'; lbl.textContent = 'LIGHT'; }
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    syncLabel();
+    var btn = document.getElementById('themeToggle');
+    if (!btn) return;
+    btn.addEventListener('click', function(){
+      var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      var next = (cur === 'light') ? 'dark' : 'light';
+      try { localStorage.setItem('pi_theme', next); } catch(e) {}
+      // Reload supaya Chart.js terinstansiasi ulang dengan palette baru.
+      // (Tidak mengubah function apapun — hanya tampilan.)
+      location.reload();
+    });
+  });
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v833ccba57c9e4d2798f2e76cebdd09a11778172276447" integrity="sha512-57MDmcccJXYtNnH+ZiBwzC4jb2rvgVCEokYN+L/nLlmO8rfYT/gIpW2A569iJ/3b+0UEasghjuZH/ma3wIs/EQ==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
