@@ -6,6 +6,7 @@
 <title>Procurement Intelligence — BE Mei 2026</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   :root {
     --bg: #07111f;
@@ -1155,9 +1156,9 @@
   <div class="kpi-grid">
     <div class="kpi-card green">
       <div class="kpi-label">BE Net Sales — Mei 2026</div>
-      <div class="kpi-value green">40.81</div>
+      <div class="kpi-value green" id="kpi-be-value">40.81</div>
       <div class="kpi-unit">Miliar Rp</div>
-      <div class="kpi-sub">Est. GP: Rp 10.09 Miliar</div>
+      <div class="kpi-sub" id="kpi-be-gp">Est. GP: Rp 10.09 Miliar</div>
     </div>
     <div class="kpi-card blue">
       <div class="kpi-label">Total SOH Store</div>
@@ -1183,27 +1184,27 @@
   <div class="kpi-grid">
     <div class="kpi-card red">
       <div class="kpi-label">🔴 OOS (Total SKU)</div>
-      <div class="kpi-value red">4,727</div>
+      <div class="kpi-value red" id="kpi-oos-count">4,727</div>
       <div class="kpi-unit">SKU Out of Stock</div>
-      <div class="kpi-sub">Active OOS: <strong style="color:var(--danger)">617</strong> SKU</div>
+      <div class="kpi-sub">Active OOS: <strong id="kpi-active-oos" style="color:var(--danger)">617</strong> SKU</div>
     </div>
     <div class="kpi-card orange">
       <div class="kpi-label">🟠 Low Stock (&lt; 7 hari)</div>
-      <div class="kpi-value orange">52</div>
+      <div class="kpi-value orange" id="kpi-low-count">52</div>
       <div class="kpi-unit">SKU perlu reorder segera</div>
-      <div class="kpi-sub">Active Low: <strong style="color:var(--accent2)">28</strong> SKU</div>
+      <div class="kpi-sub">Active Low: <strong id="kpi-active-low" style="color:var(--accent2)">28</strong> SKU</div>
     </div>
     <div class="kpi-card green">
       <div class="kpi-label">🟢 Normal (7–30 hari)</div>
-      <div class="kpi-value green">116</div>
+      <div class="kpi-value green" id="kpi-normal-count">116</div>
       <div class="kpi-unit">SKU stock aman</div>
-      <div class="kpi-sub">Active Normal: <strong style="color:var(--accent)">78</strong> SKU</div>
+      <div class="kpi-sub">Active Normal: <strong id="kpi-active-normal" style="color:var(--accent)">78</strong> SKU</div>
     </div>
     <div class="kpi-card blue">
       <div class="kpi-label">🔵 Overstock (&gt; 30 hari)</div>
-      <div class="kpi-value blue">2,980</div>
+      <div class="kpi-value blue" id="kpi-over-count">2,980</div>
       <div class="kpi-unit">SKU kelebihan stok</div>
-      <div class="kpi-sub">Active Over: <strong style="color:var(--blue)">2,215</strong> SKU</div>
+      <div class="kpi-sub">Active Over: <strong id="kpi-active-over" style="color:var(--blue)">2,215</strong> SKU</div>
     </div>
   </div>
 
@@ -1235,10 +1236,10 @@
         <canvas id="donutChart"></canvas>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;">
-        <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--danger);display:inline-block"></span>OOS: 4,727</div>
-        <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--blue);display:inline-block"></span>Overstock: 2,980</div>
-        <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--accent);display:inline-block"></span>Normal: 116</div>
-        <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--accent2);display:inline-block"></span>Low Stock: 52</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--danger);display:inline-block"></span>OOS: <span id="legend-oos">4,727</span></div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--blue);display:inline-block"></span>Overstock: <span id="legend-over">2,980</span></div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--accent);display:inline-block"></span>Normal: <span id="legend-normal">116</span></div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--accent2);display:inline-block"></span>Low Stock: <span id="legend-low">52</span></div>
       </div>
     </div>
   </div>
@@ -2171,8 +2172,8 @@
       <div class="kpi-delta positive">Best GP% 18 bulan</div>
     </div>
     <div class="kpi-card orange">
-      <div class="kpi-label">Mei-26 Sales (1-17)</div>
-      <div class="kpi-value">22.4B</div>
+      <div class="kpi-label" id="comp-mei-label">Mei-26 Sales (Aktual)</div>
+      <div class="kpi-value" id="comp-mei-value">22.4B</div>
       <div class="kpi-delta" style="color:var(--muted2);">Partial / estimasi</div>
     </div>
     <div class="kpi-card yellow">
@@ -2455,6 +2456,17 @@
       <button class="btn-secondary" onclick="clearUploadPreview()">✕ Batal</button>
     </div>
 
+    <!-- Manual override: total monthly sales -->
+    <div id="manualSalesRow" style="display:none;margin-top:12px;align-items:center;gap:10px;flex-wrap:wrap;">
+      <label style="font-size:12px;color:var(--muted2);font-family:'IBM Plex Mono',monospace;">
+        💡 Override Total Monthly Sales (Miliar Rp):
+      </label>
+      <input type="number" id="manualSalesInput" placeholder="cth: 25.99" step="0.01" min="0"
+        style="width:140px;padding:7px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface2);color:var(--text);font-size:13px;font-family:'IBM Plex Mono',monospace;"
+        oninput="overrideManualSales(this.value)">
+      <span style="font-size:11px;color:var(--muted);margin-left:2px;">Isi manual jika card Mei-26 tidak sesuai angka Summary Excel</span>
+    </div>
+
     <div class="upload-history" id="uploadHistory">
       <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted2);margin-bottom:10px;">Upload History</div>
       <div id="uploadHistoryList">
@@ -2525,7 +2537,7 @@ function initSalesTrendCharts() {
   if (salesTrendChartObj) salesTrendChartObj.destroy();
   const ctxSales = document.getElementById('salesTrendChart');
   if (!ctxSales) return;
-  salesTrendChartObj = new Chart(ctxSales, {
+  salesTrendChartObj = window._salesTrendChartObj = new Chart(ctxSales, {
     type: 'bar',
     data: {
       labels: MONTHS,
@@ -2752,7 +2764,7 @@ function switchTab(name, el) {
 // ====== CHARTS ======
 
 // Trend Chart
-new Chart(document.getElementById('trendChart'), {
+window._trendChartObj = new Chart(document.getElementById('trendChart'), {
   type: 'line',
   data: {
     labels: DATA.monthly_trend.map(d => d.month),
@@ -2784,7 +2796,7 @@ new Chart(document.getElementById('trendChart'), {
 });
 
 // Donut Chart
-new Chart(document.getElementById('donutChart'), {
+window._donutChart = new Chart(document.getElementById('donutChart'), {
   type: 'doughnut',
   data: {
     labels: ['OOS', 'Overstock', 'Normal', 'Low Stock'],
@@ -2804,7 +2816,7 @@ new Chart(document.getElementById('donutChart'), {
 
 // Active donut
 if (document.getElementById('activeDonut')) {
-new Chart(document.getElementById('activeDonut'), {
+window._activeDonutChart = new Chart(document.getElementById('activeDonut'), {
   type: 'doughnut',
   data: {
     labels: ['OOS','Low','Normal','Overstock'],
@@ -2819,7 +2831,7 @@ new Chart(document.getElementById('activeDonut'), {
 }
 
 // Pareto Stacked Bar (overview)
-new Chart(document.getElementById('paretoChart'), {
+window._paretoChartObj = new Chart(document.getElementById('paretoChart'), {
   type: 'bar',
   data: {
     labels: DATA.pareto_data.map(d => d.pareto),
@@ -2841,7 +2853,7 @@ new Chart(document.getElementById('paretoChart'), {
 
 // Pareto Matrix (inventory tab) — only AA,A,B,C,D
 if (document.getElementById('paretoMatrix')) {
-new Chart(document.getElementById('paretoMatrix'), {
+window._paretoFocusChartObj = new Chart(document.getElementById('paretoMatrix'), {
   type: 'bar',
   data: {
     labels: DATA.pareto_data.filter(d => ['AA','A','B','C','D'].includes(d.pareto)).map(d => d.pareto),
@@ -2903,7 +2915,7 @@ function renderAlertTable() {
       <td>${statusPill(item.status)}</td>
       <td>${moCell(item.mo)}</td>
       <td style="color:var(--text)">${item.soh.toLocaleString()}</td>
-      <td style="color:var(--warn);font-weight:500">${item.be_val.toFixed(1)}</td>
+      <td style="color:var(--warn);font-weight:500">${(item.be_val / 1e6).toFixed(1)}</td>
     </tr>
   `).join('');
 }
@@ -2916,18 +2928,23 @@ function riskLevel(mo) {
   if (mo > 2) return '<span class="status-pill" style="background:rgba(255,193,69,0.15);color:var(--warn);border:1px solid rgba(255,193,69,0.3)">MEDIUM</span>';
   return '<span class="status-pill pill-normal">LOW</span>';
 }
-document.getElementById('overBody').innerHTML = DATA.over_list.map((item, i) => `
-  <tr>
-    <td style="color:var(--muted)">${i+1}</td>
-    <td style="max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${item.name}">${item.name}</td>
-    <td style="color:var(--muted2);font-size:11px">${item.div}</td>
-    <td>${paretoPill(item.pareto)}</td>
-    <td>${moCell(item.mo)}</td>
-    <td style="color:var(--text)">${item.soh.toLocaleString()}</td>
-    <td style="color:var(--blue);font-weight:500">${item.be_val.toFixed(1)}</td>
-    <td>${riskLevel(item.mo)}</td>
-  </tr>
-`).join('');
+function renderOverstockTable() {
+  const el = document.getElementById('overBody');
+  if (!el) return;
+  el.innerHTML = DATA.over_list.map((item, i) => `
+    <tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td style="max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${item.name}">${item.name}</td>
+      <td style="color:var(--muted2);font-size:11px">${item.div}</td>
+      <td>${paretoPill(item.pareto)}</td>
+      <td>${moCell(item.mo)}</td>
+      <td style="color:var(--text)">${item.soh.toLocaleString()}</td>
+      <td style="color:var(--blue);font-weight:500">${(item.be_val / 1e6).toFixed(1)}</td>
+      <td>${riskLevel(item.mo)}</td>
+    </tr>
+  `).join('');
+}
+renderOverstockTable();
 
 // ====== TOAST ======
 function showToast(msg, type='ok') {
@@ -2981,8 +2998,9 @@ function buildReorderData(alertList, overList, kpi) {
     const daysCover = dailyQtySales > 0 ? Math.round(item.soh / dailyQtySales) : (item.mo * 30);
     const targetQty = Math.ceil(dailyQtySales * TARGET_COVER_DAYS);
     const soq = Math.max(0, targetQty - item.soh);
-    const avgSalesPrice = item.be_val > 0 && item.soh > 0 ? (item.be_val / item.soh) : (item.be_val / 30);
-    const poValue = (soq * avgSalesPrice / 1000000).toFixed(2);
+    const beValRp = item.be_val; // raw Rupiah from Excel
+    const avgSalesPrice = beValRp > 0 && item.soh > 0 ? (beValRp / item.soh) : (beValRp / 30);
+    const poValue = (soq * avgSalesPrice / 1000000).toFixed(2); // → Juta Rp
 
     let priority;
     if (item.status === 'OOS' || daysCover <= 0) priority = 'CRITICAL';
@@ -3255,6 +3273,10 @@ function handleFileUpload(input) {
   log.innerHTML = `<div style="color:var(--muted);font-size:11px;letter-spacing:0.05em;margin-bottom:6px;">LOG OUTPUT — ${file.name}</div>`;
   log.classList.add('visible');
 
+  // Reset status banner
+  const statusBanner = document.getElementById('uploadStatusBanner');
+  if (statusBanner) statusBanner.style.display = 'none';
+
   appendLog('info', `📂 File dipilih: ${file.name} (${(file.size/1024).toFixed(1)} KB)`);
 
   const ext = file.name.split('.').pop().toLowerCase();
@@ -3269,10 +3291,15 @@ function handleFileUpload(input) {
     reader.onload = (e) => parseCSVData(e.target.result, file.name);
     reader.readAsText(file);
   } else {
-    // For xlsx: simulate parsing since SheetJS not loaded; show guidance
-    appendLog('warn', '⚠ File Excel terdeteksi. Parsing dilakukan secara simulasi (live mode memerlukan SheetJS).');
-    appendLog('ok', '✓ Demo: Menggunakan data struktur dari file Excel...');
-    simulateExcelParse(file.name);
+    if (typeof XLSX === 'undefined') {
+      appendLog('error', '✕ SheetJS belum loaded. Refresh halaman lalu upload ulang.');
+      showToast('SheetJS belum siap', 'err');
+      return;
+    }
+    appendLog('info', '📊 File Excel terdeteksi. Membaca dengan SheetJS...');
+    const reader = new FileReader();
+    reader.onload = (e) => parseXLSXData(e.target.result, file.name);
+    reader.readAsArrayBuffer(file);
   }
 }
 
@@ -3319,43 +3346,397 @@ function parseCSVData(text, filename) {
   finalizeUpload(rows, filename);
 }
 
-function simulateExcelParse(filename) {
-  // Demo simulation: create a snapshot with slightly varied data
-  appendLog('ok', '✓ Data Excel berhasil dibaca (simulasi)');
-  appendLog('ok', `✓ 7.875 SKU terdeteksi`);
-  const simulatedKpi = {
-    ...DATA.kpi,
-    be_value_mei: +(DATA.kpi.be_value_mei * (1 + (Math.random()-0.5)*0.1)).toFixed(2),
-    oos_count: DATA.kpi.oos_count + Math.floor((Math.random()-0.5)*200),
-    over_count: DATA.kpi.over_count + Math.floor((Math.random()-0.5)*100),
-  };
-  pendingUploadData = { kpi: simulatedKpi, filename, rows: null, simulated: true };
-  appendLog('ok', `✓ Preview: BE Sales = Rp ${simulatedKpi.be_value_mei} M | OOS = ${simulatedKpi.oos_count}`);
-  document.getElementById('btnApply').style.display = 'inline-block';
-  document.getElementById('uploadActions').style.display = 'flex';
-  showToast('File siap di-apply!', 'ok');
+function parseXLSXData(arrayBuffer, filename) {
+  try {
+    appendLog('info', '⏳ Membaca workbook Excel...');
+    const wb = XLSX.read(arrayBuffer, { type: 'array' });
+    appendLog('ok', '✓ Workbook terbaca. Sheet: ' + wb.SheetNames.join(', '));
+
+    // ── Coba baca total sales aktual dari sheet Summary Sales Performance ──
+    let actualMonthlySales = null;
+    const summarySheetName = wb.SheetNames.find(s => s.toLowerCase().includes('summary'));
+    if (summarySheetName) {
+      try {
+        const wsSum = wb.Sheets[summarySheetName];
+        const rawSum = XLSX.utils.sheet_to_json(wsSum, { header: 1, defval: '' });
+        // Cari baris yang berisi total sales (biasanya row terakhir atau row "Total")
+        // Scan semua cell untuk cari angka terbesar yang masuk akal (10M - 200M range Miliar)
+        const allNums = [];
+        for (const row of rawSum) {
+          for (const cell of row) {
+            if (typeof cell === 'number' && cell > 1e10 && cell < 5e11) {
+              allNums.push(cell);
+            }
+          }
+        }
+        if (allNums.length > 0) {
+          // Ambil nilai yang paling besar yang masuk akal sebagai total monthly sales
+          actualMonthlySales = Math.max(...allNums) / 1e9;
+          appendLog('ok', `✓ Total sales aktual dari Summary: Rp ${actualMonthlySales.toFixed(2)} Miliar`);
+        }
+      } catch(e) {
+        appendLog('warn', '⚠ Tidak bisa baca sheet Summary: ' + e.message);
+      }
+    }
+
+    // Prioritas sheet "Rank Item", fallback ke sheet pertama
+    let sheetName = wb.SheetNames.find(s => s.toLowerCase().includes('rank item'));
+    if (!sheetName) sheetName = wb.SheetNames[0];
+    appendLog('info', '→ Menggunakan sheet: ' + sheetName);
+
+    const ws = wb.Sheets[sheetName];
+    const raw = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+    if (!raw || raw.length < 3) {
+      appendLog('error', '✕ Sheet kosong atau tidak bisa dibaca');
+      return;
+    }
+
+    // Cari baris header (ada kata SKU / Description / Item)
+    let headerRowIdx = 0;
+    for (let i = 0; i < Math.min(raw.length, 15); i++) {
+      const row = raw[i].map(c => String(c).toLowerCase());
+      if (row.some(c => c.includes('description') || c.includes('sku desc') || c.includes('item'))) {
+        headerRowIdx = i;
+        break;
+      }
+    }
+
+    const headers = raw[headerRowIdx].map(c => String(c).toLowerCase().trim());
+    appendLog('info', '→ Header di baris ' + (headerRowIdx+1) + ': ' + headers.slice(0,8).join(' | '));
+
+    // findH: cari index kolom berdasarkan daftar alias (exact match dulu, lalu includes)
+    function findH(aliases) {
+      // exact match first
+      for (const a of aliases) {
+        const idx = headers.findIndex(h => h === a);
+        if (idx !== -1) return idx;
+      }
+      // then partial match
+      for (const a of aliases) {
+        const idx = headers.findIndex(h => h.includes(a));
+        if (idx !== -1) return idx;
+      }
+      return -1;
+    }
+
+    // findHLast: sama tapi mulai dari kanan (untuk kolom duplikat nama)
+    function findHLast(aliases) {
+      for (const a of aliases) {
+        for (let i = headers.length - 1; i >= 0; i--) {
+          if (headers[i] === a || headers[i].includes(a)) return i;
+        }
+      }
+      return -1;
+    }
+
+    const colName   = findH(['sku description','description','nama','item name','item desc']);
+    const colDiv    = findH(['division','divisi']);
+    const colStatus = findH(['status']);
+
+    // Pareto: kolom 'Pareto (Sales)' di kanan, bukan 'Class' di kiri
+    // Prioritas: 'pareto (sales)' > 'pareto (volume)' > 'pareto' > 'class'
+    const colClass = (() => {
+      let idx = findH(['pareto (sales)']);
+      if (idx !== -1) return idx;
+      idx = findH(['pareto (volume)']);
+      if (idx !== -1) return idx;
+      // fallback: scan dari kanan cari header yang isinya hanya AA/A/B/C/D/F
+      // dengan cek nilai baris pertama data
+      const dataRow = raw[headerRowIdx + 1] || [];
+      for (let i = headers.length - 1; i >= 0; i--) {
+        const v = String(dataRow[i] || '').trim().toUpperCase();
+        if (['AA','A','B','C','D','F','NEW'].includes(v)) return i;
+      }
+      return findH(['pareto','kelas']);
+    })();
+
+    // SOH: prioritas SOH Store (Qty) > SOH APD (Qty) > SOH
+    const colSOH = (() => {
+      let idx = findH(['soh store (qty)','soh store qty']);
+      if (idx !== -1) return idx;
+      idx = findH(['soh apd (qty)','soh apd qty']);
+      if (idx !== -1) return idx;
+      return findH(['soh qty','soh_qty','soh']);
+    })();
+
+    // ── Kolom AKTUAL sales (Value Mei 26) → untuk Sales Trend & card Mei-26 ──
+    // Header Excel: "Value\nMei 26" — setelah lowercase/trim jadi "value\nmei 26" atau "value mei 26"
+    // TIDAK boleh "be value" / "be val"
+    const colActualVal = (() => {
+      const dataRow = raw[headerRowIdx + 1] || [];
+      // Pass 1: exact pattern "value" + newline/space + "mei" — tanpa "be"
+      for (let i = 0; i < headers.length; i++) {
+        const h = headers[i].replace(/\s+/g, ' ').trim(); // normalize newlines → space
+        if (!h.startsWith('be') && (h === 'value mei 26' || h === 'value mei26' || h.match(/^value\s+mei/))) {
+          if (typeof dataRow[i] === 'number') return i;
+        }
+      }
+      // Pass 2: mengandung "value" dan "mei", TIDAK dimulai dengan "be"
+      for (let i = 0; i < headers.length; i++) {
+        const h = headers[i].replace(/\s+/g, ' ').trim();
+        if (!h.startsWith('be') && h.includes('value') && h.includes('mei')) {
+          if (typeof dataRow[i] === 'number') return i;
+        }
+      }
+      // Pass 3: header persis "value" (single word), bukan "be value"
+      for (let i = 0; i < headers.length; i++) {
+        const h = headers[i].trim();
+        if (h === 'value' && typeof dataRow[i] === 'number') return i;
+      }
+      return -1;
+    })();
+
+    // ── Kolom BE Value (BE estimate full month) → untuk Overview KPI ──
+    // Header Excel: "BE Value\nMei 26" → "be value mei 26"
+    const colBEVal = (() => {
+      const dataRow = raw[headerRowIdx + 1] || [];
+      // Pass 1: exact "be value" + "mei"
+      for (let i = 0; i < headers.length; i++) {
+        const h = headers[i].replace(/\s+/g, ' ').trim();
+        if (h.startsWith('be') && h.includes('value') && h.includes('mei')) {
+          if (typeof dataRow[i] === 'number') return i;
+        }
+      }
+      // Pass 2: mengandung "be value" saja (tanpa "mei")
+      for (let i = headers.length - 1; i >= 0; i--) {
+        const h = headers[i].replace(/\s+/g, ' ').trim();
+        if (h.includes('be value') || h.startsWith('be val')) {
+          if (typeof dataRow[i] === 'number') return i;
+        }
+      }
+      // Fallback: gunakan colActualVal
+      return colActualVal >= 0 ? colActualVal : -1;
+    })();
+
+    // MO: cari kolom 'MO\n<tanggal>' — scan dari kanan, pastikan nilainya angka
+    const colMO = (() => {
+      const dataRow = raw[headerRowIdx + 1] || [];
+      // Cari header yang mulai dengan 'mo' dan isinya angka
+      for (let i = headers.length - 1; i >= 0; i--) {
+        const h = headers[i];
+        if ((h === 'mo' || h.startsWith('mo\n') || h.startsWith('mo ')) && typeof dataRow[i] === 'number') {
+          return i;
+        }
+      }
+      // Fallback: 'month of supply' / 'mos'
+      return findH(['month of supply','months of supply','mos']);
+    })();
+
+    appendLog('info', `→ Mapping: Name=${colName} | Div=${colDiv} | Status=${colStatus} | Pareto=${colClass}(${(headers[colClass]||'').replace(/\n/g,'↵')}) | SOH=${colSOH}(${(headers[colSOH]||'').replace(/\n/g,'↵')}) | ActualVal=${colActualVal}(${(headers[colActualVal]||'').replace(/\n/g,'↵')}) | BEVal=${colBEVal}(${(headers[colBEVal]||'').replace(/\n/g,'↵')}) | MO=${colMO}(${(headers[colMO]||'').replace(/\n/g,'↵')})`);
+
+    // DEBUG: tampilkan header + nilai baris pertama di sekitar kolom ActualVal & BEVal
+    {
+      const dRow = raw[headerRowIdx + 1] || [];
+      const s = Math.max(0, Math.min(colActualVal >= 0 ? colActualVal : colBEVal, colBEVal >= 0 ? colBEVal : colActualVal) - 4);
+      const e = Math.min(headers.length - 1, Math.max(colActualVal >= 0 ? colActualVal : 0, colBEVal >= 0 ? colBEVal : 0) + 4);
+      const parts = [];
+      for (let i = s; i <= e; i++) {
+        const h = (String(raw[headerRowIdx][i] || '')).replace(/\n/g,'↵').substring(0, 20);
+        const v = typeof dRow[i] === 'number' ? (dRow[i]/1e6).toFixed(1)+'M' : String(dRow[i]||'').substring(0,8);
+        parts.push(`[${i}]"${h}"=${v}`);
+      }
+      appendLog('info', '→ DEBUG: ' + parts.join(' | '));
+    }
+
+    // ── Baca total aktual dari BARIS SUMMARY (baris 1, sebelum header) ──
+    // Di Excel BE, baris pertama berisi total/sum per kolom (misal 25,986,935,517.88)
+    // Ini lebih akurat daripada sum per-SKU karena Excel sudah hitung dengan benar
+    let summaryActualSales = null;
+    if (colActualVal >= 0) {
+      // Cek baris 0 sampai headerRowIdx-1
+      for (let ri = 0; ri < headerRowIdx; ri++) {
+        const summaryRow = raw[ri] || [];
+        const v = summaryRow[colActualVal];
+        if (typeof v === 'number' && v > 1e9 && v < 5e11) {
+          summaryActualSales = v / 1e9;
+          appendLog('ok', `✓ Total aktual dari baris summary [row ${ri+1}]: Rp ${summaryActualSales.toFixed(2)} Miliar`);
+          break;
+        }
+      }
+      if (!summaryActualSales) {
+        appendLog('warn', '⚠ Baris summary tidak ditemukan — gunakan input manual override di bawah');
+      }
+    }
+    // ── Baca total BE dari baris summary di kolom BE Value Mei 26 ──
+    let summaryBETotal = null;
+    if (colBEVal >= 0 && colBEVal !== colActualVal) {
+      for (let ri = 0; ri < headerRowIdx; ri++) {
+        const v = (raw[ri] || [])[colBEVal];
+        if (typeof v === 'number' && v > 1e9 && v < 5e11) {
+          summaryBETotal = v / 1e9;
+          appendLog('ok', `✓ Total BE estimate dari baris summary [row ${ri+1}]: Rp ${summaryBETotal.toFixed(2)} Miliar`);
+          break;
+        }
+      }
+    }
+
+    const rows = [];
+    let skipped = 0;
+    for (let i = headerRowIdx + 1; i < raw.length; i++) {
+      const r = raw[i];
+      if (!r || r.every(c => c === '' || c === null || c === undefined)) continue;
+
+      const name   = colName   >= 0 ? String(r[colName]   || '').trim() : '';
+      // Division di Excel format "40 - OTC" → ambil bagian setelah " - "
+      const rawDiv = colDiv >= 0 ? String(r[colDiv] || '').trim() : 'UNKNOWN';
+      const div    = rawDiv.includes(' - ') ? rawDiv.split(' - ').slice(1).join(' - ').trim().toUpperCase() : rawDiv.toUpperCase();
+      const status = colStatus >= 0 ? String(r[colStatus] || '').trim() : '';
+      // Pareto: bersihkan format "AA" / "A" — kadang ada spasi/newline
+      const pareto = colClass  >= 0 ? String(r[colClass]  || 'F').trim().toUpperCase().split(/[\s\n]/)[0] : 'F';
+      const soh   = colSOH   >= 0 ? (typeof r[colSOH]   === 'number' ? r[colSOH]   : parseFloat(String(r[colSOH]   || '').replace(/[^0-9.-]/g,'')) || 0) : 0;
+      // beVal: BE estimate full month (untuk MO calc & Overview KPI)
+      const beVal = colBEVal >= 0 ? (typeof r[colBEVal] === 'number' ? r[colBEVal] : parseFloat(String(r[colBEVal] || '').replace(/[^0-9.-]/g,'')) || 0) : 0;
+      // actualVal: actual penjualan 1-X Mei (untuk Sales Trend & card Aktual)
+      const actualVal = colActualVal >= 0 ? (typeof r[colActualVal] === 'number' ? r[colActualVal] : parseFloat(String(r[colActualVal] || '').replace(/[^0-9.-]/g,'')) || 0) : beVal;
+
+      // MO: kolom MO di Excel berisi formula (tidak bisa dibaca browser).
+      // Hitung sendiri: MO = SOH / (Value Mei 26 / 30)  — daily sales ≈ beVal/30
+      let mo = 0;
+      if (colMO >= 0 && typeof r[colMO] === 'number') {
+        mo = r[colMO]; // formula ter-cache (jarang)
+      } else if (beVal > 0 && soh >= 0) {
+        // Estimasi: SOH qty / (avg daily qty estimate)
+        // Gunakan beVal sebagai proxy nilai: MO = soh / (beVal / avgPrice / 30)
+        // Tapi kita tidak punya avgPrice per unit di sini.
+        // Pendekatan lebih baik: baca col 'SOH Store (Rp)' dan bandingkan dengan beVal
+        const sohRpCol = colSOH + 1; // SOH Store (Rp) biasanya kolom setelah SOH Store (Qty)
+        const sohRp = (typeof r[sohRpCol] === 'number') ? r[sohRpCol] : 0;
+        if (sohRp > 0 && beVal > 0) {
+          mo = sohRp / beVal; // MO = nilai stok / nilai sales bulanan
+        } else if (soh > 0 && beVal > 0) {
+          mo = (soh * (beVal / (soh || 1))) / beVal; // fallback kasar
+        }
+      }
+
+      if (!name || name.length < 2) { skipped++; continue; }
+
+      // Normalize status → OOS / Low Stock / Normal / Overstock
+      // PRIORITAS: gunakan kolom Status dari Excel (Hold Order/Discontinue → OOS, dll)
+      // Baru derive dari MO hanya jika status = 'Active' / '' / 'Normal'
+      let normStatus = 'Normal';
+      const sl = status.toLowerCase();
+      if (sl === 'oos' || sl === 'out of stock' || sl === 'discontinue' || sl === 'hold order') {
+        normStatus = 'OOS';
+      } else if (sl === 'low stock' || sl === 'low') {
+        normStatus = 'Low Stock';
+      } else if (sl === 'overstock' || sl === 'over stock') {
+        normStatus = 'Overstock';
+      } else {
+        // Derive dari MO yang sudah dihitung
+        if (mo > 0) {
+          if (mo < 0.25)      normStatus = 'Low Stock';
+          else if (mo <= 1.0) normStatus = 'Normal';
+          else                normStatus = 'Overstock';
+        } else if (soh === 0) {
+          normStatus = 'OOS';
+        }
+      }
+
+      rows.push({ name, div, status: normStatus, pareto, soh, be_val: beVal, actual_val: actualVal, mo });
+    }
+
+    appendLog('ok', '✓ ' + rows.length + ' SKU berhasil dibaca (' + skipped + ' baris dilewati)');
+
+    if (rows.length === 0) {
+      appendLog('error', '✕ Tidak ada data valid. Pastikan sheet "Rank Item" berisi data SKU.');
+      return;
+    }
+
+    finalizeUpload(rows, filename, summaryActualSales || actualMonthlySales, summaryBETotal);
+
+  } catch(err) {
+    appendLog('error', '✕ Error membaca Excel: ' + err.message);
+    showUploadStatus('err', '✕ Gagal membaca file: ' + err.message);
+    showToast('Gagal membaca Excel', 'err');
+    console.error(err);
+  }
 }
 
-function finalizeUpload(rows, filename) {
+function finalizeUpload(rows, filename, actualMonthlySales, summaryBETotal) {
   if (!rows || rows.length === 0) { appendLog('error', '✕ Tidak ada data valid'); return; }
   const oosCnt = rows.filter(r => r.status === 'OOS').length;
   const ovCnt  = rows.filter(r => r.status === 'Overstock').length;
   const normCnt = rows.filter(r => r.status === 'Normal').length;
   const lowCnt  = rows.filter(r => r.status === 'Low Stock').length;
-  const beTotal = rows.reduce((s, r) => s + r.be_val, 0) / 1000000;
-  const activeOOS = rows.filter(r => r.status === 'OOS' && r.soh === 0).length;
+
+  // BE estimate: dari summary row jika ada, fallback sum per-SKU
+  const beEstimatePerSku = rows.reduce((s, r) => s + (r.be_val || 0), 0) / 1e9;
+  const beEstimate = summaryBETotal != null ? summaryBETotal : beEstimatePerSku;
+
+  // Actual sales (1-X Mei): dari summary row jika ada, fallback sum per-SKU actual_val
+  const actualSalesPerSku = rows.reduce((s, r) => s + (r.actual_val || r.be_val || 0), 0) / 1e9;
+  const salesMiliar = actualMonthlySales != null ? actualMonthlySales : actualSalesPerSku;
+
+  // Deteksi tanggal dari filename (misal "210526" → 1-21 Mei)
+  const dateMatch = filename.match(/(\d{2})(\d{2})(\d{2,4})/);
+  const tanggal   = dateMatch ? parseInt(dateMatch[1], 10) : null;
+  const meiLabel  = tanggal ? `Mei-26 Sales (1-${tanggal})` : 'Mei-26 Sales (Aktual)';
 
   appendLog('ok', `✓ OOS: ${oosCnt} | Overstock: ${ovCnt} | Normal: ${normCnt} | Low: ${lowCnt}`);
-  appendLog('ok', `✓ Est. BE Total: Rp ${beTotal.toFixed(2)} Miliar`);
+  appendLog('ok', `✓ BE Estimate (full month, untuk KPI Overview): Rp ${beEstimate.toFixed(2)} Miliar`);
+  appendLog('ok', `✓ Aktual Sales 1-${tanggal||'?'} Mei (untuk Sales Trend): Rp ${salesMiliar.toFixed(2)} Miliar`);
 
-  const newKpi = { ...DATA.kpi, oos_count: oosCnt, over_count: ovCnt, normal_count: normCnt, low_count: lowCnt, be_value_mei: +beTotal.toFixed(2), active_oos: activeOOS, total_sku: rows.length, active_sku: rows.filter(r => r.soh > 0).length };
+  const activeOOS    = rows.filter(r => r.status === 'OOS' && r.soh === 0).length;
+  const activeLow    = rows.filter(r => r.status === 'Low Stock' && r.soh > 0).length;
+  const activeNormal = rows.filter(r => r.status === 'Normal' && r.soh > 0).length;
+  const activeOver   = rows.filter(r => r.status === 'Overstock' && r.soh > 0).length;
+  const beGP         = +(beEstimate * (DATA.kpi.avg_gp_pct / 100 || 0.097)).toFixed(2);
+  const newKpi = { ...DATA.kpi,
+    oos_count: oosCnt, over_count: ovCnt, normal_count: normCnt, low_count: lowCnt,
+    be_value_mei: +beEstimate.toFixed(2),      // BE estimate → Overview KPI
+    actual_sales_mei: +salesMiliar.toFixed(2), // Aktual 1-X Mei → Sales Trend & comp card
+    be_gp_rp: beGP,
+    active_oos: activeOOS, active_low: activeLow, active_normal: activeNormal, active_over: activeOver,
+    total_sku: rows.length, active_sku: rows.filter(r => r.soh > 0).length
+  };
   const newAlertList = rows.filter(r => ['OOS','Low Stock'].includes(r.status) || (['AA','A','B'].includes(r.pareto) && r.status === 'Normal')).slice(0, 50);
   const newOverList  = rows.filter(r => r.status === 'Overstock' && r.pareto === 'AA').slice(0, 20);
 
-  pendingUploadData = { kpi: newKpi, filename, rows, alert_list: newAlertList, over_list: newOverList, simulated: false };
+  // ── Compute div_data from uploaded rows ────────────────────────────────────
+  const divMap = {};
+  for (const r of rows) {
+    const key = r.div || 'UNKNOWN';
+    if (!divMap[key]) divMap[key] = { div: key, be_value: 0, oos: 0, overstock: 0, normal: 0, low: 0, sku: 0, mo_sum: 0, mo_cnt: 0 };
+    const d = divMap[key];
+    d.sku++;
+    d.be_value += r.be_val / 1000000000;
+    if (r.status === 'OOS')         d.oos++;
+    else if (r.status === 'Overstock') d.overstock++;
+    else if (r.status === 'Normal')    d.normal++;
+    else if (r.status === 'Low Stock') d.low++;
+    if (r.mo > 0) { d.mo_sum += r.mo; d.mo_cnt++; }
+  }
+  const newDivData = Object.values(divMap)
+    .map(d => ({ div: d.div, be_value: +d.be_value.toFixed(2), oos: d.oos, overstock: d.overstock, normal: d.normal, sku: d.sku, avg_mo: d.mo_cnt > 0 ? +(d.mo_sum / d.mo_cnt).toFixed(1) : 0 }))
+    .sort((a, b) => b.be_value - a.be_value);
+  appendLog('ok', `✓ div_data: ${newDivData.length} divisi dihitung ulang`);
+
+  // ── Compute pareto_data from uploaded rows ────────────────────────────────
+  const paretoKeys = ['AA','A','B','C','D','F','NEW'];
+  const paretoMap = {};
+  for (const k of paretoKeys) paretoMap[k] = { pareto: k, OOS: 0, 'Low Stock': 0, Normal: 0, Overstock: 0 };
+  for (const r of rows) {
+    const key = paretoKeys.includes(r.pareto) ? r.pareto : 'F';
+    paretoMap[key][r.status] = (paretoMap[key][r.status] || 0) + 1;
+  }
+  const newParetoData = paretoKeys.map(k => paretoMap[k]);
+  appendLog('ok', `✓ pareto_data: dihitung ulang dari data upload`);
+
+  pendingUploadData = { kpi: newKpi, filename, rows, alert_list: newAlertList, over_list: newOverList, div_data: newDivData, pareto_data: newParetoData, meiLabel, simulated: false };
   document.getElementById('btnApply').style.display = 'inline-block';
   document.getElementById('uploadActions').style.display = 'flex';
+  const manualRow = document.getElementById('manualSalesRow');
+  if (manualRow) {
+    manualRow.style.display = 'flex';
+    const inp = document.getElementById('manualSalesInput');
+    if (inp) inp.value = salesMiliar.toFixed(2);
+  }
+  showUploadStatus('ok', `✓ File berhasil dibaca! ${rows.length} SKU · OOS: ${oosCnt} · Over: ${ovCnt} · BE: Rp ${beEstimate.toFixed(2)}M · Aktual: Rp ${salesMiliar.toFixed(2)}M`);
   showToast('Data siap di-apply ke dashboard!', 'ok');
+  // Scroll log to bottom
+  const logEl = document.getElementById('parseLog');
+  if (logEl) logEl.scrollTop = logEl.scrollHeight;
 }
 
 function applyUploadedData() {
@@ -3380,27 +3761,139 @@ function applyUploadedData() {
   // Update DATA
   Object.assign(DATA.kpi, d.kpi);
   if (d.alert_list) DATA.alert_list = d.alert_list;
-  if (d.over_list) DATA.over_list = d.over_list;
+  if (d.over_list)  DATA.over_list  = d.over_list;
+  if (d.div_data)   DATA.div_data   = d.div_data;
+  if (d.pareto_data) DATA.pareto_data = d.pareto_data;
+
+  // Update sales trend array last entry — aktual 1-X Mei
+  const actualSales = d.kpi.actual_sales_mei != null ? d.kpi.actual_sales_mei : d.kpi.be_value_mei;
+  SALES_B[SALES_B.length - 1] = +actualSales;
+
+  // Reset division charts so they re-render with new data
+  divChartsRendered = false;
+  const divBarEl = document.getElementById('divBar');
+  const moBarEl  = document.getElementById('moBar');
+  if (divBarEl && divBarEl._chartInstance) { divBarEl._chartInstance.destroy(); divBarEl._chartInstance = null; }
+  if (moBarEl  && moBarEl._chartInstance)  { moBarEl._chartInstance.destroy();  moBarEl._chartInstance  = null; }
+  // Destroy Chart.js instances attached to canvas
+  const existingDivBar = Chart.getChart('divBar');
+  const existingMoBar  = Chart.getChart('moBar');
+  if (existingDivBar) existingDivBar.destroy();
+  if (existingMoBar)  existingMoBar.destroy();
+
+  // Update pareto charts if already rendered
+  if (window._paretoChartObj) {
+    window._paretoChartObj.data.labels = DATA.pareto_data.map(d => d.pareto);
+    window._paretoChartObj.data.datasets[0].data = DATA.pareto_data.map(d => d.OOS);
+    window._paretoChartObj.data.datasets[1].data = DATA.pareto_data.map(d => d['Low Stock']);
+    window._paretoChartObj.data.datasets[2].data = DATA.pareto_data.map(d => d.Normal);
+    window._paretoChartObj.data.datasets[3].data = DATA.pareto_data.map(d => d.Overstock);
+    window._paretoChartObj.update();
+  }
+  if (window._paretoFocusChartObj) {
+    const focused = DATA.pareto_data.filter(d => ['AA','A','B','C','D'].includes(d.pareto));
+    window._paretoFocusChartObj.data.labels = focused.map(d => d.pareto);
+    window._paretoFocusChartObj.data.datasets[0].data = focused.map(d => d.OOS);
+    window._paretoFocusChartObj.data.datasets[1].data = focused.map(d => d['Low Stock']);
+    window._paretoFocusChartObj.data.datasets[2].data = focused.map(d => d.Normal);
+    window._paretoFocusChartObj.data.datasets[3].data = focused.map(d => d.Overstock);
+    window._paretoFocusChartObj.update();
+  }
+
+  // Update monthly trend chart if already rendered
+  if (window._trendChartObj) {
+    window._trendChartObj.data.labels = DATA.monthly_trend.map(d => d.month);
+    window._trendChartObj.data.datasets[0].data = DATA.monthly_trend.map(d => d.value);
+    window._trendChartObj.data.datasets[1].data = DATA.monthly_trend.map(d => d.gp);
+    window._trendChartObj.update();
+  }
 
   // Refresh visible KPIs
-  refreshDashboardKPIs();
+  refreshDashboardKPIs(d.meiLabel);
   renderAlertTable();
+  renderOverstockTable();
+  renderReorderSheet(); // rebuild reorder from new alert_list + over_list
 
   // Add to upload history list
   addToUploadHistoryList(d.filename, now, d.kpi, d.simulated);
 
-  pendingUploadData = null;
-  document.getElementById('btnApply').style.display = 'none';
-  document.getElementById('uploadActions').style.display = 'none';
-  appendLog('ok', `✓ Dashboard berhasil di-refresh! Snapshot "${monthLabel}" tersimpan.`);
-  showToast(`Dashboard refreshed — Snapshot "${monthLabel}" saved!`, 'ok');
+  // Show toast BEFORE clearing log
+  showToast(`✓ Dashboard refreshed — Snapshot "${monthLabel}" disimpan!`, 'ok');
+
+  // Clear upload area cleanly after short delay so toast is visible
+  setTimeout(() => {
+    pendingUploadData = null;
+    document.getElementById('btnApply').style.display = 'none';
+    document.getElementById('uploadActions').style.display = 'none';
+    const logEl = document.getElementById('parseLog');
+    logEl.classList.remove('visible');
+    logEl.innerHTML = '<div style="color:var(--muted);font-size:11px;letter-spacing:0.05em;">LOG OUTPUT</div>';
+    document.getElementById('beFileInput').value = '';
+  }, 800);
 }
 
-function refreshDashboardKPIs() {
-  // Update header badge
+function refreshDashboardKPIs(meiLabel) {
+  const k = DATA.kpi;
+
+  // ── Header badge & date ──────────────────────────────────────
   const badgeEl = document.querySelector('.badge-green');
   if (badgeEl) badgeEl.textContent = '● LIVE UPDATED';
-  document.querySelector('.snapshot-date strong').textContent = new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' });
+  const snapEl = document.querySelector('.snapshot-date strong');
+  if (snapEl) snapEl.textContent = new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' });
+
+  // ── KPI Row 1: BE Net Sales (estimate full month) → Overview ──
+  const beEl = document.getElementById('kpi-be-value');
+  if (beEl) beEl.textContent = (+k.be_value_mei).toFixed(2);
+  const gpEl = document.getElementById('kpi-be-gp');
+  if (gpEl) {
+    const gp = k.be_gp_rp ? (+k.be_gp_rp).toFixed(2) : (k.be_value_mei * 0.097).toFixed(2);
+    gpEl.textContent = 'Est. GP: Rp ' + gp + ' Miliar';
+  }
+
+  // ── KPI Row 2: Status counts ─────────────────────────────────
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = Number(val).toLocaleString('id-ID'); };
+  set('kpi-oos-count',    k.oos_count);
+  set('kpi-low-count',    k.low_count);
+  set('kpi-normal-count', k.normal_count);
+  set('kpi-over-count',   k.over_count);
+  set('kpi-active-oos',   k.active_oos || k.oos_count);
+  set('kpi-active-low',   k.active_low  || k.low_count);
+  set('kpi-active-normal',k.active_normal || k.normal_count);
+  set('kpi-active-over',  k.active_over  || k.over_count);
+
+  // ── Donut legend ─────────────────────────────────────────────
+  set('legend-oos',    k.oos_count);
+  set('legend-over',   k.over_count);
+  set('legend-normal', k.normal_count);
+  set('legend-low',    k.low_count);
+
+  // ── Donut chart data ─────────────────────────────────────────
+  if (window._donutChart) {
+    window._donutChart.data.datasets[0].data = [k.oos_count, k.over_count, k.normal_count, k.low_count];
+    window._donutChart.update();
+  }
+
+  // ── Active donut chart ──────────────────────────────────────────────────
+  if (window._activeDonutChart) {
+    window._activeDonutChart.data.datasets[0].data = [k.active_oos || k.oos_count, k.active_low || k.low_count, k.active_normal || k.normal_count, k.active_over || k.over_count];
+    window._activeDonutChart.update();
+  }
+
+  // ── Comparison tab: Mei-26 Sales card (AKTUAL 1-X Mei) ──────
+  const meiLabelEl = document.getElementById('comp-mei-label');
+  if (meiLabelEl && meiLabel) meiLabelEl.textContent = meiLabel;
+  const meiValEl = document.getElementById('comp-mei-value');
+  if (meiValEl) {
+    const actualSales = k.actual_sales_mei != null ? k.actual_sales_mei : k.be_value_mei;
+    meiValEl.textContent = (+actualSales).toFixed(1) + 'B';
+  }
+  // Update sales trend chart last bar (Mei-26 partial = aktual)
+  if (window._salesTrendChartObj) {
+    const ds = window._salesTrendChartObj.data.datasets[0];
+    const actualSales = k.actual_sales_mei != null ? k.actual_sales_mei : k.be_value_mei;
+    ds.data[ds.data.length - 1] = +actualSales;
+    window._salesTrendChartObj.update();
+  }
 }
 
 function addToUploadHistoryList(filename, date, kpi, simulated) {
@@ -3418,6 +3911,28 @@ function addToUploadHistoryList(filename, date, kpi, simulated) {
   list.prepend(item);
 }
 
+function showUploadStatus(type, msg) {
+  let banner = document.getElementById('uploadStatusBanner');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'uploadStatusBanner';
+    banner.style.cssText = 'margin-top:12px;padding:12px 16px;border-radius:10px;font-size:12px;font-weight:600;letter-spacing:0.03em;display:flex;align-items:center;gap:10px;transition:all 0.3s ease;';
+    const uploadCard = document.getElementById('parseLog');
+    if (uploadCard && uploadCard.parentNode) uploadCard.parentNode.insertBefore(banner, uploadCard.nextSibling);
+  }
+  if (type === 'ok') {
+    banner.style.background = 'rgba(28,200,160,0.12)';
+    banner.style.border = '1px solid rgba(28,200,160,0.30)';
+    banner.style.color = 'var(--accent)';
+  } else {
+    banner.style.background = 'rgba(255,102,120,0.12)';
+    banner.style.border = '1px solid rgba(255,102,120,0.30)';
+    banner.style.color = 'var(--danger)';
+  }
+  banner.style.display = 'flex';
+  banner.textContent = msg;
+}
+
 function clearUploadPreview() {
   pendingUploadData = null;
   document.getElementById('parseLog').classList.remove('visible');
@@ -3425,6 +3940,17 @@ function clearUploadPreview() {
   document.getElementById('btnApply').style.display = 'none';
   document.getElementById('uploadActions').style.display = 'none';
   document.getElementById('beFileInput').value = '';
+  const manualRow = document.getElementById('manualSalesRow');
+  if (manualRow) manualRow.style.display = 'none';
+  const statusBanner = document.getElementById('uploadStatusBanner');
+  if (statusBanner) statusBanner.style.display = 'none';
+}
+
+function overrideManualSales(val) {
+  if (!pendingUploadData) return;
+  const v = parseFloat(val);
+  if (isNaN(v) || v <= 0) return;
+  pendingUploadData.kpi.actual_sales_mei = +v.toFixed(2);
 }
 
 // Drag & drop
