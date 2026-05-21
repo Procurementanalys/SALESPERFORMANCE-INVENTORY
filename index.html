@@ -2454,6 +2454,7 @@
     <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;" id="uploadActions" style="display:none;">
       <button class="btn-primary" id="btnApply" onclick="applyUploadedData()" style="display:none;">✓ Apply & Refresh Dashboard</button>
       <button class="btn-secondary" onclick="clearUploadPreview()">✕ Batal</button>
+      <button class="btn-secondary" style="margin-left:auto;color:var(--danger);border-color:rgba(255,102,120,0.3);" onclick="resetToDefault()">🗑 Reset ke Default</button>
     </div>
 
     <!-- Manual override: total monthly sales -->
@@ -2972,6 +2973,116 @@ const SNAPSHOT_HISTORY = [
   }
 ];
 let pendingUploadData = null;
+
+// ====== GOOGLE SHEETS SYNC ======
+// Isi APPS_SCRIPT_URL dengan URL deployment Apps Script Anda
+// Cara dapat URL: Apps Script → Deploy → New Deployment → Web App → Copy URL
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzQVj4Ct0GzhpTQT8CwEuhOsmaNtyYo5qlrQo_fRhXdE15oEW8HRRqyYNDXc-i5nmYZ/exec';
+
+// localStorage sebagai cache lokal (fallback jika offline)
+const LS_KEY = 'pi_dashboard_state_v1';
+
+function saveStateToLocalStorage(state) {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e) {}
+}
+function loadStateFromLocalStorage() {
+  try { const r = localStorage.getItem(LS_KEY); return r ? JSON.parse(r) : null; } catch(e) { return null; }
+}
+
+// Terapkan state ke DATA & DOM
+function applyState(state) {
+  if (!state || !state.kpi) return false;
+  Object.assign(DATA.kpi, state.kpi);
+  if (state.pareto_data)  DATA.pareto_data = state.pareto_data;
+  if (state.div_data)     DATA.div_data    = state.div_data;
+  if (state.alert_list)   DATA.alert_list  = state.alert_list;
+  if (state.over_list)    DATA.over_list   = state.over_list;
+  if (typeof state.sales_b_last === 'number') SALES_B[SALES_B.length - 1] = state.sales_b_last;
+  return true;
+}
+
+// Push state ke Google Sheets
+async function pushToSheets(state) {
+  if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('PASTE_URL')) {
+    console.warn('APPS_SCRIPT_URL belum diisi — skip push ke Sheets');
+    return false;
+  }
+  try {
+    // Gunakan no-cors mode — Apps Script menerima POST dengan text/plain
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: JSON.stringify({ action: 'save', state }),
+      headers: { 'Content-Type': 'text/plain' }
+    });
+    return true; // no-cors tidak bisa baca response, asumsikan ok
+  } catch(e) {
+    console.warn('Push ke Sheets gagal:', e.message);
+    return false;
+  }
+}
+
+// Fetch state terbaru dari Google Sheets (JSONP untuk bypass CORS)
+function fetchFromSheets() {
+  return new Promise((resolve) => {
+    if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('PASTE_URL')) {
+      resolve(null); return;
+    }
+    const cbName = '_gsCallback_' + Date.now();
+    const script = document.createElement('script');
+    const timeout = setTimeout(() => {
+      delete window[cbName];
+      document.body.removeChild(script);
+      console.warn('Fetch dari Sheets timeout');
+      resolve(null);
+    }, 8000);
+
+    window[cbName] = function(data) {
+      clearTimeout(timeout);
+      delete window[cbName];
+      try { document.body.removeChild(script); } catch(e) {}
+      if (data && data.ok && data.state && data.state.kpi) resolve(data.state);
+      else resolve(null);
+    };
+
+    script.src = APPS_SCRIPT_URL + '?action=get&callback=' + cbName;
+    script.onerror = () => {
+      clearTimeout(timeout);
+      delete window[cbName];
+      console.warn('Fetch dari Sheets gagal (script error)');
+      resolve(null);
+    };
+    document.body.appendChild(script);
+  });
+}
+
+// ── Init: load dari cache dulu (cepat), lalu fetch Sheets di background ──
+(async function initState() {
+  const badgeEl = document.querySelector('.badge-green');
+
+  // 1. Coba cache lokal dulu supaya dashboard langsung terisi
+  const cached = loadStateFromLocalStorage();
+  if (cached && applyState(cached)) {
+    console.log('✓ State dari cache lokal diterapkan');
+  }
+
+  // 2. Fetch dari Sheets (sumber kebenaran)
+  if (APPS_SCRIPT_URL && !APPS_SCRIPT_URL.includes('PASTE_URL')) {
+    if (badgeEl) badgeEl.textContent = '⟳ Memuat data...';
+    const sheetsState = await fetchFromSheets();
+    if (sheetsState) {
+      applyState(sheetsState);
+      saveStateToLocalStorage(sheetsState); // update cache
+      refreshDashboardKPIs();
+      renderAlertTable();
+      renderOverstockTable();
+      if (badgeEl) badgeEl.textContent = '● LIVE';
+      console.log('✓ State terbaru dari Google Sheets diterapkan');
+    } else {
+      if (badgeEl) badgeEl.textContent = cached ? '● CACHE' : '● DEFAULT';
+    }
+  }
+})();
 
 // ====== REORDER SUGGESTION ======
 const LEAD_TIME_MAP = {
@@ -3769,6 +3880,22 @@ function applyUploadedData() {
   const actualSales = d.kpi.actual_sales_mei != null ? d.kpi.actual_sales_mei : d.kpi.be_value_mei;
   SALES_B[SALES_B.length - 1] = +actualSales;
 
+  // Simpan ke Google Sheets (real-time untuk semua user) + cache lokal
+  const stateToSave = {
+    kpi: DATA.kpi,
+    pareto_data: DATA.pareto_data,
+    div_data: DATA.div_data,
+    alert_list: DATA.alert_list,
+    over_list: DATA.over_list,
+    sales_b_last: SALES_B[SALES_B.length - 1],
+    savedAt: new Date().toISOString()
+  };
+  saveStateToLocalStorage(stateToSave); // cache lokal langsung
+  pushToSheets(stateToSave).then(ok => {
+    if (ok) showToast('✓ Data tersimpan ke Google Sheets!', 'ok');
+    else    showToast('⚠ Sheets offline — data tersimpan lokal saja', 'warn');
+  });
+
   // Reset division charts so they re-render with new data
   divChartsRendered = false;
   const divBarEl = document.getElementById('divBar');
@@ -3944,6 +4071,15 @@ function clearUploadPreview() {
   if (manualRow) manualRow.style.display = 'none';
   const statusBanner = document.getElementById('uploadStatusBanner');
   if (statusBanner) statusBanner.style.display = 'none';
+}
+
+function resetToDefault() {
+  if (!confirm('Reset dashboard ke data default (hapus semua data upload yang tersimpan)?')) return;
+  try { localStorage.removeItem(LS_KEY); } catch(e) {}
+  // Push state kosong ke Sheets untuk reset semua user
+  pushToSheets({ kpi: null, _reset: true, savedAt: new Date().toISOString() });
+  showToast('Data direset — halaman akan reload...', 'ok');
+  setTimeout(() => location.reload(), 1200);
 }
 
 function overrideManualSales(val) {
