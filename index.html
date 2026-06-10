@@ -2215,209 +2215,31 @@
   <div class="comp-grid" style="margin-bottom:20px;">
     <div class="table-card">
       <div class="table-header">
-        <div class="table-title">🚀 Top 10 Growing SKU — Apr-26 vs Mar-26</div>
+        <div class="table-title" id="growingTitle">🚀 Top 10 Growing SKU — Apr-26 vs Mar-26</div>
         <span class="badge badge-green">+Rp tertinggi</span>
       </div>
       <div style="overflow-x:auto;">
         <table>
           <thead><tr>
             <th>SKU</th><th>Nama</th><th>Div</th>
-            <th>Δ Rp</th><th>Δ%</th><th>Mar-26</th><th>Apr-26</th>
+            <th>Δ Rp</th><th>Δ%</th><th id="growColPrev">–</th><th id="growColCurr">–</th>
           </tr></thead>
-          <tbody><tr>
-          <td><span class="sku-badge">100000876</span></td>
-          <td>(FCS) NATURELINE VITZ 60S</td>
-          <td><span class="div-tag">FOCUS</span></td>
-          <td style="color:var(--accent);font-weight:600;">+107.0M</td>
-          <td style="color:var(--accent);">+70.4%</td>
-          <td>152.0M</td>
-          <td>259.0M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">100004282</span></td>
-          <td>ON SITE LIPIDOCARE LIPID PROFILE TEST STRIP 1</td>
-          <td><span class="div-tag">REGULAR</span></td>
-          <td style="color:var(--accent);font-weight:600;">+80.9M</td>
-          <td style="color:var(--accent);">+17.8%</td>
-          <td>455.2M</td>
-          <td>536.1M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">2100655</span></td>
-          <td>VITABUMIN MADU IKAN GABUS 60ML</td>
-          <td><span class="div-tag">REGULAR</span></td>
-          <td style="color:var(--accent);font-weight:600;">+76.8M</td>
-          <td style="color:var(--accent);">+1149.6%</td>
-          <td>6.7M</td>
-          <td>83.5M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">0305217</span></td>
-          <td>(FCS) BLACKMORES ULTIMATE OMEGA 60S</td>
-          <td><span class="div-tag">FOCUS</span></td>
-          <td style="color:var(--accent);font-weight:600;">+65.4M</td>
-          <td style="color:var(--accent);">+6.0%</td>
-          <td>1,082.5M</td>
-          <td>1,147.8M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">100007186</span></td>
-          <td>WEGOVY 1.0 MG</td>
-          <td><span class="div-tag">REGULAR</span></td>
-          <td style="color:var(--accent);font-weight:600;">+52.0M</td>
-          <td style="color:var(--accent);">+211.1%</td>
-          <td>24.6M</td>
-          <td>76.6M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">0305348</span></td>
-          <td>BLACKMORES BIO D3 1000IU 60S</td>
-          <td><span class="div-tag">REGULAR</span></td>
-          <td style="color:var(--accent);font-weight:600;">+43.7M</td>
-          <td style="color:var(--accent);">+33.1%</td>
-          <td>132.1M</td>
-          <td>175.7M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">100007210</span></td>
-          <td>WEGOVY 2.4 MG</td>
-          <td><span class="div-tag">REGULAR</span></td>
-          <td style="color:var(--accent);font-weight:600;">+38.1M</td>
-          <td style="color:var(--accent);">+80.0%</td>
-          <td>47.6M</td>
-          <td>85.7M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">0305230</span></td>
-          <td>(FCS) BLACKMORES JOINT COMFORT 30S</td>
-          <td><span class="div-tag">REGULAR</span></td>
-          <td style="color:var(--accent);font-weight:600;">+37.6M</td>
-          <td style="color:var(--accent);">+23.0%</td>
-          <td>163.2M</td>
-          <td>200.7M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">3700001</span></td>
-          <td>(AJH) FUFANG EJIAO J 20ML 12S</td>
-          <td><span class="div-tag">AJH</span></td>
-          <td style="color:var(--accent);font-weight:600;">+35.5M</td>
-          <td style="color:var(--accent);">+18.4%</td>
-          <td>193.2M</td>
-          <td>228.7M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">2100875</span></td>
-          <td>MADU URAY NATURAL ROYAL JELLY 875G</td>
-          <td><span class="div-tag">REGULAR</span></td>
-          <td style="color:var(--accent);font-weight:600;">+33.8M</td>
-          <td style="color:var(--accent);">+116.9%</td>
-          <td>28.9M</td>
-          <td>62.7M</td>
-        </tr></tbody>
+          <tbody id="growingTbody">
         </table>
       </div>
     </div>
     <div class="table-card">
       <div class="table-header">
-        <div class="table-title">📉 Top 10 Declining SKU — Apr-26 vs Mar-26</div>
+        <div class="table-title" id="decliningTitle">📉 Top 10 Declining SKU — Mei-26 vs Apr-26</div>
         <span class="badge" style="background:rgba(255,61,90,0.12);color:#ff3d5a;border:1px solid rgba(255,61,90,0.25);">-Rp terbesar</span>
       </div>
       <div style="overflow-x:auto;">
         <table>
           <thead><tr>
             <th>SKU</th><th>Nama</th><th>Div</th>
-            <th>Δ Rp</th><th>Δ%</th><th>Mar-26</th><th>Apr-26</th>
+            <th>Δ Rp</th><th>Δ%</th><th id="declColPrev">Apr-26</th><th id="declColCurr">Mei-26</th>
           </tr></thead>
-          <tbody><tr>
-          <td><span class="sku-badge">100007616</span></td>
-          <td>VINDA DELUXE FACIAL TISSUE SOFT PACK 2X330'S</td>
-          <td><span class="div-tag">REGULAR</span></td>
-          <td style="color:var(--danger);font-weight:600;">-187.7M</td>
-          <td style="color:var(--danger);">-87.8%</td>
-          <td>213.8M</td>
-          <td>26.0M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">2100876</span></td>
-          <td>MADU URAY NATURAL HONEY 150G</td>
-          <td><span class="div-tag">REGULAR</span></td>
-          <td style="color:var(--danger);font-weight:600;">-176.0M</td>
-          <td style="color:var(--danger);">-87.7%</td>
-          <td>200.7M</td>
-          <td>24.7M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">100008374</span></td>
-          <td>(FCS) ANSHIN VITA D3 SURE 30S</td>
-          <td><span class="div-tag">FOCUS - PRIVATE LABEL</span></td>
-          <td style="color:var(--danger);font-weight:600;">-166.8M</td>
-          <td style="color:var(--danger);">-82.8%</td>
-          <td>201.6M</td>
-          <td>34.7M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">0304888</span></td>
-          <td>BLACKMORES MULTIVITAMINS+MINERALS 30S</td>
-          <td><span class="div-tag">REGULAR</span></td>
-          <td style="color:var(--danger);font-weight:600;">-136.7M</td>
-          <td style="color:var(--danger);">-67.9%</td>
-          <td>201.3M</td>
-          <td>64.6M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">0105220</span></td>
-          <td>(AJH) RHINOS SR TAB 5X10S</td>
-          <td><span class="div-tag">AJH</span></td>
-          <td style="color:var(--danger);font-weight:600;">-132.1M</td>
-          <td style="color:var(--danger);">-28.2%</td>
-          <td>467.8M</td>
-          <td>335.6M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">3600010</span></td>
-          <td>SALONPAS PAIN RELIEF PATCH BOX 10X3S</td>
-          <td><span class="div-tag">REGULAR</span></td>
-          <td style="color:var(--danger);font-weight:600;">-126.6M</td>
-          <td style="color:var(--danger);">-89.3%</td>
-          <td>141.8M</td>
-          <td>15.2M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">100006030</span></td>
-          <td>(FCS) NATURELINE VITAMIN B COMPLEX 30S</td>
-          <td><span class="div-tag">FOCUS</span></td>
-          <td style="color:var(--danger);font-weight:600;">-109.1M</td>
-          <td style="color:var(--danger);">-35.6%</td>
-          <td>306.4M</td>
-          <td>197.3M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">0109706</span></td>
-          <td>(FCS) AVOCEL 5MG TAB 3X10S</td>
-          <td><span class="div-tag">FOCUS - PHAROS</span></td>
-          <td style="color:var(--danger);font-weight:600;">-84.1M</td>
-          <td style="color:var(--danger);">-21.7%</td>
-          <td>386.8M</td>
-          <td>302.7M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">0109383</span></td>
-          <td>(FCS) ETHIROS 300MG 2X10S</td>
-          <td><span class="div-tag">FOCUS - PHAROS</span></td>
-          <td style="color:var(--danger);font-weight:600;">-80.1M</td>
-          <td style="color:var(--danger);">-33.0%</td>
-          <td>242.6M</td>
-          <td>162.5M</td>
-        </tr>
-<tr>
-          <td><span class="sku-badge">0305151</span></td>
-          <td>REDOXON TRIPLE ACTION JERUK 1000MG/10MG 10S</td>
-          <td><span class="div-tag">REGULAR</span></td>
-          <td style="color:var(--danger);font-weight:600;">-78.9M</td>
-          <td style="color:var(--danger);">-78.2%</td>
-          <td>100.8M</td>
-          <td>22.0M</td>
-        </tr></tbody>
+          <tbody id="decliningTbody">
         </table>
       </div>
     </div>
@@ -3634,6 +3456,24 @@ function parseXLSXData(arrayBuffer, filename) {
       return findH(['month of supply','months of supply','mos']);
     })();
 
+    // ── Kolom Value bulan (Growing/Declining) ──
+    // Cari semua kolom header "value <bulan> <tahun>", bukan "be value", bukan "cogs/gp"
+    const valueMonthlyCols = [];
+    {
+      const dataRow = raw[headerRowIdx + 1] || [];
+      for (let i = 0; i < headers.length; i++) {
+        const h = headers[i].replace(/[\n\r]+/g,' ').replace(/\s+/g,' ').trim();
+        if (h.startsWith('value') && !h.startsWith('be') && !h.includes('cogs') && !h.includes('gp')) {
+          if (typeof dataRow[i] === 'number' && dataRow[i] > 0) {
+            // Label: ambil bagian setelah "value " dan bersihkan
+            const rawHdr = String(raw[headerRowIdx][i] || '').replace(/[\n\r]+/g,' ').trim();
+            valueMonthlyCols.push({ idx: i, label: rawHdr });
+          }
+        }
+      }
+      appendLog('info', `→ Value monthly cols: ${valueMonthlyCols.map(c=>'"'+c.label+'"['+c.idx+']').join(', ')||'(none)'}`);
+    }
+
     appendLog('info', `→ Mapping: Name=${colName} | Div=${colDiv} | Status=${colStatus} | Pareto=${colClass}(${(headers[colClass]||'').replace(/\n/g,'↵')}) | SOH=${colSOH}(${(headers[colSOH]||'').replace(/\n/g,'↵')}) | ActualVal=${colActualVal}(${(headers[colActualVal]||'').replace(/\n/g,'↵')}) | BEVal=${colBEVal}(${(headers[colBEVal]||'').replace(/\n/g,'↵')}) | MO=${colMO}(${(headers[colMO]||'').replace(/\n/g,'↵')})`);
 
     // DEBUG: tampilkan header + nilai baris pertama di sekitar kolom ActualVal & BEVal
@@ -3744,7 +3584,13 @@ function parseXLSXData(arrayBuffer, filename) {
         }
       }
 
-      rows.push({ name, div, status: normStatus, pareto, soh, be_val: beVal, actual_val: actualVal, mo });
+      // prevVal/currVal: 2 bulan Value terakhir dari Excel
+      const _vLen = valueMonthlyCols.length;
+      const prevVal = _vLen >= 2 ? (typeof r[valueMonthlyCols[_vLen-2].idx] === 'number' ? r[valueMonthlyCols[_vLen-2].idx] : 0) : 0;
+      const currVal = _vLen >= 1 ? (typeof r[valueMonthlyCols[_vLen-1].idx]  === 'number' ? r[valueMonthlyCols[_vLen-1].idx]  : 0) : 0;
+      // sku code
+      const skuCode = colSKU >= 0 ? String(r[colSKU] || '').trim() : '';
+      rows.push({ name, div, status: normStatus, pareto, soh, be_val: beVal, actual_val: actualVal, mo, prev_val: prevVal, curr_val: currVal, sku: skuCode });
     }
 
     appendLog('ok', '✓ ' + rows.length + ' SKU berhasil dibaca (' + skipped + ' baris dilewati)');
@@ -3754,7 +3600,11 @@ function parseXLSXData(arrayBuffer, filename) {
       return;
     }
 
-    finalizeUpload(rows, filename, summaryActualSales || actualMonthlySales, summaryBETotal);
+    // Pass kolom labels Growing/Declining
+    const _vLen2 = valueMonthlyCols.length;
+    const growPrevLabel = _vLen2 >= 2 ? valueMonthlyCols[_vLen2-2].label : '';
+    const growCurrLabel = _vLen2 >= 1 ? valueMonthlyCols[_vLen2-1].label : '';
+    finalizeUpload(rows, filename, summaryActualSales || actualMonthlySales, summaryBETotal, growPrevLabel, growCurrLabel);
 
   } catch(err) {
     appendLog('error', '✕ Error membaca Excel: ' + err.message);
@@ -3764,7 +3614,7 @@ function parseXLSXData(arrayBuffer, filename) {
   }
 }
 
-function finalizeUpload(rows, filename, actualMonthlySales, summaryBETotal) {
+function finalizeUpload(rows, filename, actualMonthlySales, summaryBETotal, growPrevLabel, growCurrLabel) {
   if (!rows || rows.length === 0) { appendLog('error', '✕ Tidak ada data valid'); return; }
   const oosCnt = rows.filter(r => r.status === 'OOS').length;
   const ovCnt  = rows.filter(r => r.status === 'Overstock').length;
@@ -3834,7 +3684,7 @@ function finalizeUpload(rows, filename, actualMonthlySales, summaryBETotal) {
   const newParetoData = paretoKeys.map(k => paretoMap[k]);
   appendLog('ok', `✓ pareto_data: dihitung ulang dari data upload`);
 
-  pendingUploadData = { kpi: newKpi, filename, rows, alert_list: newAlertList, over_list: newOverList, div_data: newDivData, pareto_data: newParetoData, meiLabel, simulated: false };
+  pendingUploadData = { kpi: newKpi, filename, rows, alert_list: newAlertList, over_list: newOverList, div_data: newDivData, pareto_data: newParetoData, meiLabel, simulated: false, growPrevLabel: growPrevLabel||'', growCurrLabel: growCurrLabel||'' };
   document.getElementById('btnApply').style.display = 'inline-block';
   document.getElementById('uploadActions').style.display = 'flex';
   const manualRow = document.getElementById('manualSalesRow');
@@ -3937,6 +3787,7 @@ function applyUploadedData() {
 
   // Refresh visible KPIs
   refreshDashboardKPIs(d.meiLabel);
+  renderGrowingDeclining(d.rows, d.growPrevLabel, d.growCurrLabel);
   renderAlertTable();
   renderOverstockTable();
   renderReorderSheet(); // rebuild reorder from new alert_list + over_list
@@ -3957,6 +3808,91 @@ function applyUploadedData() {
     logEl.innerHTML = '<div style="color:var(--muted);font-size:11px;letter-spacing:0.05em;">LOG OUTPUT</div>';
     document.getElementById('beFileInput').value = '';
   }, 800);
+}
+
+
+function renderGrowingDeclining(rows, prevLabel, currLabel) {
+  if (!rows || rows.length === 0) return;
+
+  // Clean labels for display
+  const cleanLabel = h => {
+    if (!h) return '–';
+    // "Value Apr 26" → "Apr-26", "Value Mei 26" → "Mei-26"
+    const m = h.match(/value\s+(\w+)\s+(\d{2,4})/i);
+    if (m) {
+      const yr = String(m[2]).length === 2 ? m[2] : String(m[2]).slice(-2);
+      return m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase() + '-' + yr;
+    }
+    return h;
+  };
+
+  const pLabel = cleanLabel(prevLabel);
+  const cLabel = cleanLabel(currLabel);
+
+  // Update column headers
+  ['growColPrev','declColPrev'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = pLabel;
+  });
+  ['growColCurr','declColCurr'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = cLabel;
+  });
+
+  // Update titles
+  const gTitle = document.getElementById('growingTitle');
+  if (gTitle) gTitle.textContent = `🚀 Top 10 Growing SKU — ${cLabel} vs ${pLabel}`;
+  const dTitle = document.getElementById('decliningTitle');
+  if (dTitle) dTitle.textContent = `📉 Top 10 Declining SKU — ${cLabel} vs ${pLabel}`;
+
+  // Filter rows yang punya data kedua kolom
+  const withData = rows.filter(r => (r.prev_val > 0 || r.curr_val > 0));
+
+  // Sort by delta
+  const sorted = withData.map(r => ({
+    ...r,
+    delta: r.curr_val - r.prev_val,
+    pct  : r.prev_val > 0 ? ((r.curr_val - r.prev_val) / r.prev_val * 100) : 0
+  })).sort((a,b) => b.delta - a.delta);
+
+  const fmtM = v => {
+    const m = v / 1e6;
+    return (m >= 0 ? '' : '') + m.toFixed(1) + 'M';
+  };
+
+  const divTag = d => `<span class="div-tag">${d||''}</span>`;
+  const skuBadge = s => `<span class="sku-badge">${s||'–'}</span>`;
+
+  const makeRow = (r, isGrow) => {
+    const color = isGrow ? 'var(--accent)' : 'var(--danger)';
+    const sign  = r.delta >= 0 ? '+' : '';
+    return `<tr>
+      <td>${skuBadge(r.sku)}</td>
+      <td>${r.name||'–'}</td>
+      <td>${divTag(r.div)}</td>
+      <td style="color:${color};font-weight:600;">${sign}${fmtM(r.delta)}</td>
+      <td style="color:${color};">${sign}${r.pct.toFixed(1)}%</td>
+      <td>${fmtM(r.prev_val)}</td>
+      <td>${fmtM(r.curr_val)}</td>
+    </tr>`;
+  };
+
+  const growing  = sorted.filter(r => r.delta > 0).slice(0, 10);
+  const declining = [...sorted].reverse().filter(r => r.delta < 0).slice(0, 10);
+
+  const gTbody = document.getElementById('growingTbody');
+  const dTbody = document.getElementById('decliningTbody');
+
+  if (gTbody) {
+    gTbody.innerHTML = growing.length
+      ? growing.map(r => makeRow(r, true)).join('')
+      : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Tidak ada data</td></tr>';
+  }
+  if (dTbody) {
+    dTbody.innerHTML = declining.length
+      ? declining.map(r => makeRow(r, false)).join('')
+      : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Tidak ada data</td></tr>';
+  }
 }
 
 function refreshDashboardKPIs(meiLabel) {
