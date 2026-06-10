@@ -3588,8 +3588,8 @@ function parseXLSXData(arrayBuffer, filename) {
       const _vLen = valueMonthlyCols.length;
       const prevVal = _vLen >= 2 ? (typeof r[valueMonthlyCols[_vLen-2].idx] === 'number' ? r[valueMonthlyCols[_vLen-2].idx] : 0) : 0;
       const currVal = _vLen >= 1 ? (typeof r[valueMonthlyCols[_vLen-1].idx]  === 'number' ? r[valueMonthlyCols[_vLen-1].idx]  : 0) : 0;
-      // sku code
-      const skuCode = colSKU >= 0 ? String(r[colSKU] || '').trim() : '';
+      // sku code — kolom pertama di Excel BE selalu SKU
+      const skuCode = String(r[0] || '').trim();
       rows.push({ name, div, status: normStatus, pareto, soh, be_val: beVal, actual_val: actualVal, mo, prev_val: prevVal, curr_val: currVal, sku: skuCode });
     }
 
